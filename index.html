@@ -142,30 +142,16 @@
     <!-- 3D Change Pin Overlay (Editors Only) -->
     <div id="pin-layer" class="hidden absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
 
-    <!-- Top-Right: Role badge, single-line boxless Outside/Inside toggle, Original/Remodel cycle, Fullscreen icon -->
-    <div class="absolute top-2.5 right-3 z-40 pointer-events-auto flex items-center gap-3 text-xs font-semibold text-[var(--foreground)]">
-      <button id="hud-role-btn" class="hidden hud-text-btn hover:opacity-80 transition text-[11px] px-1.5 py-0.5 rounded bg-black/25 border border-white/15" title="Active Role">Role</button>
-      <button id="view-toggle" class="hud-text-btn hover:opacity-80 transition">Outside</button>
-      <button id="btn-cabinets-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle East Kitchen Pantry Cabinets">Cabinets</button>
-      <button id="btn-stove-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle Kitchen Stove Partition Wall & Metal Hood">Stove</button>
-      <button id="btn-design-toggle" class="hud-text-btn hover:opacity-80 transition" title="Click to cycle Original / Entrance A-D">Original</button>
-      <button id="btn-reload" title="Reload Latest Version" class="hud-text-btn hover:opacity-80 transition flex items-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-      </button>
-      <button id="btn-fullscreen" title="Toggle Fullscreen" class="hud-text-btn hover:opacity-80 transition flex items-center">
-        <svg id="fs-icon-expand" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        <svg id="fs-icon-compress" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-      </button>
-    </div>
+    <!-- Top HUD Bar: Menu Button (left) + Role Badge & Quick Controls (right, flex-wraps cleanly on narrow screens) -->
+    <div class="absolute top-2.5 inset-x-2.5 sm:inset-x-3 z-40 pointer-events-none flex items-start justify-between gap-2">
+      <!-- Top-Left: Icon-only Menu Button & Windows 95-style Cascading Submenus -->
+      <div id="menu-root" class="relative pointer-events-auto shrink-0">
+        <button id="btn-main-menu" title="Menu" class="hud-text-btn text-[var(--foreground)] hover:opacity-80 transition flex items-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
 
-    <!-- Top-Left: Icon-only Menu Button & Windows 95-style Cascading Submenus -->
-    <div id="menu-root" class="absolute top-2.5 left-3 z-40 pointer-events-auto">
-      <button id="btn-main-menu" title="Menu" class="hud-text-btn text-[var(--foreground)] hover:opacity-80 transition flex items-center">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-
-      <!-- Root Cascading Menu -->
-      <div id="win95-menu" class="hidden mt-1.5 w95-menu">
+        <!-- Root Cascading Menu -->
+        <div id="win95-menu" class="hidden absolute left-0 top-full mt-1.5 w95-menu">
         <!-- Entrance -->
         <div class="w95-item w95-parent">
           <span>Entrance</span><span>▶</span>
@@ -315,8 +301,28 @@
           </div>
         </div>
 
+        <!-- Very Last Menu Item: Editor Access (Raul / Jess) — always stays at bottom -->
         <div class="w95-sep"></div>
-        <div class="w95-item" data-action="editor-access"><span id="w95-switch-label">Editor Access (Raul / Jess)...</span></div>
+        <div class="w95-item" data-action="editor-access" id="w95-switch-user-item">
+          <span id="w95-switch-label">Editor Access (Raul / Jess)...</span>
+        </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Role badge, single-line boxless Outside/Inside toggle, Original/Remodel cycle, Fullscreen icon -->
+      <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-0.5 sm:gap-3 text-[11px] sm:text-xs font-semibold text-[var(--foreground)]">
+        <button id="hud-role-btn" class="hidden hud-text-btn hover:opacity-80 transition text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded bg-black/35 border border-white/15 shrink-0" title="Active Role">Role</button>
+        <button id="view-toggle" class="hud-text-btn hover:opacity-80 transition">Outside</button>
+        <button id="btn-cabinets-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle East Kitchen Pantry Cabinets">Cabinets</button>
+        <button id="btn-stove-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle Kitchen Stove Partition Wall & Metal Hood">Stove</button>
+        <button id="btn-design-toggle" class="hud-text-btn hover:opacity-80 transition" title="Click to cycle Original / Entrance A-D">Original</button>
+        <button id="btn-reload" title="Reload Latest Version" class="hud-text-btn hover:opacity-80 transition flex items-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button id="btn-fullscreen" title="Toggle Fullscreen" class="hud-text-btn hover:opacity-80 transition flex items-center">
+          <svg id="fs-icon-expand" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+          <svg id="fs-icon-compress" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+        </button>
       </div>
     </div>
 
@@ -1195,17 +1201,44 @@
       // Build a real hollow wall with optional rectangular openings (windows / doors)!
       // dir: 'N' (normal -Z at z), 'S' (normal +Z at z), 'E' (normal +X at x), 'W' (normal -X at x)
       // holes: [{ u0, u1, v0, v1, type: 'window'|'door'|'open' }] where u is horizontal along wall, v is y
-      function addWallWithOpenings(extBatch, intBatch, axis, coord, uMin, uMax, yMin, yMax, thick, holes = []) {
+      function addWallWithOpenings(extBatch, intBatch, axis, coord, uMin, uMax, yMin, yMax, thick, holes = [], yMaxInt = yMax, uSegPts = [], yMaxExtFn = null, intUClamp = null) {
+        const hasFnInt = typeof yMaxInt === 'function';
+        const hasFnExt = typeof yMaxExtFn === 'function';
         // Collect split intervals along u and y
         const us = [uMin, uMax], vs = [yMin, yMax];
+        for (const p of uSegPts) {
+          if (p > uMin + 1e-4 && p < uMax - 1e-4) us.push(p);
+        }
+        if (Array.isArray(intUClamp)) {
+          for (const p of intUClamp) {
+            if (Number.isFinite(p) && p > uMin + 1e-4 && p < uMax - 1e-4) us.push(p);
+          }
+        }
         for (const h of holes) {
           us.push(Math.max(uMin, Math.min(uMax, h.u0)));
           us.push(Math.max(uMin, Math.min(uMax, h.u1)));
           vs.push(Math.max(yMin, Math.min(yMax, h.v0)));
           vs.push(Math.max(yMin, Math.min(yMax, h.v1)));
         }
-        const uniq = (arr) => [...new Set(arr.map(v => Math.round(v * 100) / 100))].sort((a, b) => a - b);
+        const uniq = (arr) => [...new Set(arr.map(v => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
         const uS = uniq(us), vS = uniq(vs);
+
+        const emitSlopedWallQuad = (batch, fixedCoord, b0, b1A, b1B, ua, ub, rev) => {
+          const okA = b1A > b0 + 1e-4, okB = b1B > b0 + 1e-4;
+          if (!okA && !okB) return;
+          const pt = (axis === 'Z') ? (u, y) => [u, y, fixedCoord] : (u, y) => [fixedCoord, y, u];
+          const tone = (batch === bIntWall) ? 7.0 : 5.5;
+          if (okA && okB) {
+            if (!rev) addQuad(batch, pt(ua, b0), pt(ub, b0), pt(ub, b1B), pt(ua, b1A), tone, false);
+            else      addQuad(batch, pt(ub, b0), pt(ua, b0), pt(ua, b1A), pt(ub, b1B), tone, false);
+          } else if (okA) {
+            if (!rev) addTri(batch, pt(ua, b0), pt(ub, b0), pt(ua, b1A), tone);
+            else      addTri(batch, pt(ub, b0), pt(ua, b0), pt(ua, b1A), tone);
+          } else {
+            if (!rev) addTri(batch, pt(ua, b0), pt(ub, b0), pt(ub, b1B), tone);
+            else      addTri(batch, pt(ub, b0), pt(ua, b0), pt(ub, b1B), tone);
+          }
+        };
 
         for (let iu = 0; iu < uS.length - 1; iu++) {
           for (let iv = 0; iv < vS.length - 1; iv++) {
@@ -1214,28 +1247,34 @@
             const um = (a0 + a1) / 2, vm = (b0 + b1) / 2;
             const insideHole = holes.some(h => um > h.u0 + 0.01 && um < h.u1 - 0.01 && vm > h.v0 + 0.01 && vm < h.v1 - 0.01);
             if (insideHole) continue;
+            const allowInt = !Array.isArray(intUClamp) || (um > intUClamp[0] + 1e-4 && um < intUClamp[1] - 1e-4);
+            const uaS = a0 + 1e-4 * (a1 - a0), ubS = a1 - 1e-4 * (a1 - a0);
+            const b1ExtA = hasFnExt ? Math.min(b1, yMaxExtFn(uaS)) : b1;
+            const b1ExtB = hasFnExt ? Math.min(b1, yMaxExtFn(ubS)) : b1;
+            const b1IntA = hasFnInt ? Math.min(b1, yMaxInt(uaS)) : Math.min(b1, yMaxInt);
+            const b1IntB = hasFnInt ? Math.min(b1, yMaxInt(ubS)) : Math.min(b1, yMaxInt);
 
             if (axis === 'Z') {
               // Wall lies along X (u = x), thickness along Z: exterior is coord, interior is coord + thick
               const zExt = coord, zInt = coord + thick;
               const isNorth = thick > 0;
               if (isNorth) {
-                addQuad(extBatch, [a0, b0, zExt], [a1, b0, zExt], [a1, b1, zExt], [a0, b1, zExt], 5.5, false);
-                addQuad(intBatch, [a1, b0, zInt], [a0, b0, zInt], [a0, b1, zInt], [a1, b1, zInt], 7.0, false);
+                emitSlopedWallQuad(extBatch, zExt, b0, b1ExtA, b1ExtB, a0, a1, false);
+                if (allowInt) emitSlopedWallQuad(intBatch, zInt, b0, b1IntA, b1IntB, a0, a1, true);
               } else {
-                addQuad(extBatch, [a1, b0, zExt], [a0, b0, zExt], [a0, b1, zExt], [a1, b1, zExt], 5.5, false);
-                addQuad(intBatch, [a0, b0, zInt], [a1, b0, zInt], [a1, b1, zInt], [a0, b1, zInt], 7.0, false);
+                emitSlopedWallQuad(extBatch, zExt, b0, b1ExtA, b1ExtB, a0, a1, true);
+                if (allowInt) emitSlopedWallQuad(intBatch, zInt, b0, b1IntA, b1IntB, a0, a1, false);
               }
             } else {
               // Wall lies along Z (u = z), thickness along X: exterior is coord, interior is coord + thick
               const xExt = coord, xInt = coord + thick;
               const isWest = thick > 0;
               if (isWest) {
-                addQuad(extBatch, [xExt, b0, a1], [xExt, b0, a0], [xExt, b1, a0], [xExt, b1, a1], 5.5, false);
-                addQuad(intBatch, [xInt, b0, a0], [xInt, b0, a1], [xInt, b1, a1], [xInt, b1, a0], 7.0, false);
+                emitSlopedWallQuad(extBatch, xExt, b0, b1ExtA, b1ExtB, a0, a1, true);
+                if (allowInt) emitSlopedWallQuad(intBatch, xInt, b0, b1IntA, b1IntB, a0, a1, false);
               } else {
-                addQuad(extBatch, [xExt, b0, a0], [xExt, b0, a1], [xExt, b1, a1], [xExt, b1, a0], 5.5, false);
-                addQuad(intBatch, [xInt, b0, a1], [xInt, b0, a0], [xInt, b1, a0], [xInt, b1, a1], 7.0, false);
+                emitSlopedWallQuad(extBatch, xExt, b0, b1ExtA, b1ExtB, a0, a1, false);
+                if (allowInt) emitSlopedWallQuad(intBatch, xInt, b0, b1IntA, b1IntB, a0, a1, true);
               }
             }
           }
@@ -1420,38 +1459,55 @@
         const wZEnd = westOvZMax !== null ? westOvZMax : oz1;
 
         const prevPart = currentPart;
+        const thick = 0.5;
         if (roofCode) setPart(roofCode + '-GABLE-N', (roofLabel || roofCode) + ' — North Gable Wall');
         addTri(wallBatch, [x0, yEave, z0], [x1, yEave, z0], [xm, yPeak, z0], 5.5);
-        addTri(bIntWall,  [x1, yEave, z0 + 0.5], [x0, yEave, z0 + 0.5], [xm, yPeak - 0.3, z0 + 0.5], 7.0);
+        addTri(bIntWall,  [x1 - 0.5, yEave - thick, z0 + 0.5], [x0 + 0.5, yEave - thick, z0 + 0.5], [xm, yPeak - thick, z0 + 0.5], 7.0);
         addEdge([x0, yEave, z0], [xm, yPeak, z0], true);
         addEdge([x1, yEave, z0], [xm, yPeak, z0], true);
         if (roofCode) setPart(roofCode + '-GABLE-S', (roofLabel || roofCode) + ' — South Gable Wall');
         addTri(wallBatch, [x1, yEave, z1], [x0, yEave, z1], [xm, yPeak, z1], 5.5);
-        addTri(bIntWall,  [x0, yEave, z1 - 0.5], [x1, yEave, z1 - 0.5], [xm, yPeak - 0.3, z1 - 0.5], 7.0);
+        addTri(bIntWall,  [x0 + 0.5, yEave - thick, z1 - 0.5], [x1 - 0.5, yEave - thick, z1 - 0.5], [xm, yPeak - thick, z1 - 0.5], 7.0);
         addEdge([x0, yEave, z1], [xm, yPeak, z1], true);
         addEdge([x1, yEave, z1], [xm, yPeak, z1], true);
 
-        const thick = 0.5;
         if (roofCode) setPart(roofCode + '-W', (roofLabel || roofCode) + ' (West Slope)', { isRoof: true });
         if (westOvZMax === null && !skipSouthOvW) {
           addQuad(bRoof,    [ox0, yOver, oz1], [ox0, yOver, oz0], [xm, yPeak, oz0], [xm, yPeak, oz1], 6.0, true);
           addQuad(bSoffit,  [ox0, yOver - thick, oz0], [ox0, yOver - thick, oz1], [x0, yEave - thick, oz1], [x0, yEave - thick, oz0], 6.0, false);
+          addQuad(bSoffit,  [x0, yEave - thick, z1], [x0, yEave - thick, oz1], [xm, yPeak - thick, oz1], [xm, yPeak - thick, z1], 6.0, false);
         } else {
-          // Main West slope from wall line x0 up to ridge xm (full oz0..oz1), keeping overhang ox0..x0 only where exposed (oz0..wZEnd)
-          addQuad(bRoof, [x0, yEave, oz1], [x0, yEave, oz0], [xm, yPeak, oz0], [xm, yPeak, oz1], 6.0, true);
+          // Main West slope up to z1 + South overhang strictly past Stairwell Shed (x >= 7.60 roof / >= 8.42 soffit) + exposed West overhang (oz0..wZEnd)
+          addQuad(bRoof, [x0, yEave, z1], [x0, yEave, oz0], [xm, yPeak, oz0], [xm, yPeak, z1], 6.0, true);
+          const xShedClear = Math.min(xm, x0 + 2.2 / slope);
+          const xSoffClear = Math.min(xm, x0 + (2.2 + thick) / slope);
+          const yShedClear = yEave + (xShedClear - x0) * slope;
+          const ySoffClear = yEave + (xSoffClear - x0) * slope;
+          addQuad(bRoof,   [xShedClear, yShedClear, oz1], [xShedClear, yShedClear, z1], [xm, yPeak, z1], [xm, yPeak, oz1], 6.0, true);
+          addQuad(bSoffit, [xSoffClear, ySoffClear - thick, z1], [xSoffClear, ySoffClear - thick, oz1], [xm, yPeak - thick, oz1], [xm, yPeak - thick, z1], 6.0, false);
           if (wZEnd > oz0 + 0.05) {
             addQuad(bRoof,   [ox0, yOver, wZEnd], [ox0, yOver, oz0], [x0, yEave, oz0], [x0, yEave, wZEnd], 6.0, true);
             addQuad(bSoffit, [ox0, yOver - thick, oz0], [ox0, yOver - thick, wZEnd], [x0, yEave - thick, wZEnd], [x0, yEave - thick, oz0], 6.0, false);
             addQuad(bTrim,   [ox0, yOver - thick, wZEnd], [x0, yEave - thick, wZEnd], [x0, yEave, wZEnd], [ox0, yOver, wZEnd], 4.0, true);
           }
         }
-        // Interior white ceiling (x0..xm, z0..z1) + gable N/S overhangs (strictly from x0 to xm)
-        addQuad(bCeiling, [x0, yEave - thick, z0], [x0, yEave - thick, z1], [xm, yPeak - thick, z1], [xm, yPeak - thick, z0], 6.0, false);
-        addQuad(bSoffit,  [x0, yEave - thick, oz0], [x0, yEave - thick, z0], [xm, yPeak - thick, z0], [xm, yPeak - thick, oz0], 6.0, false);
-        addQuad(bSoffit,  [x0, yEave - thick, z1], [x0, yEave - thick, oz1], [xm, yPeak - thick, oz1], [xm, yPeak - thick, z1], 6.0, false);
-        if (roofCode) setPart(roofCode + '-E', (roofLabel || roofCode) + ' (East Slope)', { isRoof: true });
-        addQuad(bRoof,    [xm, yPeak, oz1], [xm, yPeak, oz0], [ox1, yOver, oz0], [ox1, yOver, oz1], 6.0, true);
-        addQuad(bCeiling, [xm, yPeak - thick, z0], [xm, yPeak - thick, z1], [x1, yEave - thick, z1], [x1, yEave - thick, z0], 6.0, false);
+        // Interior white ceiling tucked cleanly inside exterior wall planes (x0+0.5..x1-0.5, z0+0.5..z1-0.5)
+        {
+          const cx0 = x0 + thick, cx1 = x1 - thick, cz0 = z0 + thick, cz1 = z1 - thick;
+          const cyEave = yEave + slope * thick - thick;
+          const eastCZ1 = westOvZMax !== null ? z1 : cz1;
+          addQuad(bCeiling, [cx0, cyEave, cz0], [cx0, cyEave, eastCZ1], [xm, yPeak - thick, eastCZ1], [xm, yPeak - thick, cz0], 6.0, false);
+          addQuad(bSoffit,  [x0, yEave - thick, oz0], [x0, yEave - thick, z0], [xm, yPeak - thick, z0], [xm, yPeak - thick, oz0], 6.0, false);
+          if (roofCode) setPart(roofCode + '-E', (roofLabel || roofCode) + ' (East Slope)', { isRoof: true });
+          addQuad(bRoof,    [xm, yPeak, oz1], [xm, yPeak, oz0], [ox1, yOver, oz0], [ox1, yOver, oz1], 6.0, true);
+          if (westOvZMax !== null && 13.83 > xm && 13.83 < cx1) {
+            const xs = 13.83, ys = yPeak - (xs - xm) * slope - thick;
+            addQuad(bCeiling, [xm, yPeak - thick, cz0], [xm, yPeak - thick, z1], [xs, ys, z1], [xs, ys, cz0], 6.0, false);
+            addQuad(bCeiling, [xs, ys, cz0], [xs, ys, cz1], [cx1, cyEave, cz1], [cx1, cyEave, cz0], 6.0, false);
+          } else {
+            addQuad(bCeiling, [xm, yPeak - thick, cz0], [xm, yPeak - thick, cz1], [cx1, cyEave, cz1], [cx1, cyEave, cz0], 6.0, false);
+          }
+        }
         addQuad(bSoffit,  [x1, yEave - thick, oz0], [x1, yEave - thick, oz1], [ox1, yOver - thick, oz1], [ox1, yOver - thick, oz0], 6.0, false);
         addQuad(bSoffit,  [xm, yPeak - thick, oz0], [xm, yPeak - thick, z0], [x1, yEave - thick, z0], [x1, yEave - thick, oz0], 6.0, false);
         addQuad(bSoffit,  [xm, yPeak - thick, z1], [xm, yPeak - thick, oz1], [x1, yEave - thick, oz1], [x1, yEave - thick, z1], 6.0, false);
@@ -1466,31 +1522,35 @@
         const yOver = yEave - slope * overhang;
 
         const prevPart = currentPart;
+        const thick = 0.5;
         if (!skipWestGable) {
           if (roofCode) setPart(roofCode + '-GABLE', (roofLabel || roofCode) + ' Gable Wall');
           addTri(wallBatch, [x0, yEave, z1], [x0, yEave, z0], [x0, yPeak, zm], 5.5);
-          addTri(intGableBatch, [x0 + 0.5, yEave, z0], [x0 + 0.5, yEave, z1], [x0 + 0.5, yPeak - 0.3, zm], 7.0);
+          addTri(intGableBatch, [x0 + 0.5, yEave - thick, z0 + 0.5], [x0 + 0.5, yEave - thick, z1 - 0.5], [x0 + 0.5, yPeak - thick, zm], 7.0);
           addEdge([x0, yEave, z0], [x0, yPeak, zm], true);
           addEdge([x0, yEave, z1], [x0, yPeak, zm], true);
         }
         if (!skipEastGable) {
           addTri(wallBatch, [x1, yEave, z0], [x1, yEave, z1], [x1, yPeak, zm], 5.5);
-          addTri(intGableBatch, [x1 - 0.5, yEave, z1], [x1 - 0.5, yEave, z0], [x1 - 0.5, yPeak - 0.3, zm], 7.0);
+          addTri(intGableBatch, [x1 - 0.5, yEave - thick, z1 - 0.5], [x1 - 0.5, yEave - thick, z0 + 0.5], [x1 - 0.5, yPeak - thick, zm], 7.0);
           addEdge([x1, yEave, z0], [x1, yPeak, zm], true);
           addEdge([x1, yEave, z1], [x1, yPeak, zm], true);
         }
 
-        const thick = 0.5;
         const eastUnder = eastSoffit ? bSoffit : ceilingBatch;
+        const cx0 = skipWestGable ? x0 : x0 + thick;
+        const cx1 = skipEastGable ? x1 : x1 - thick;
+        const cz0 = z0 + thick, cz1 = z1 - thick;
+        const cyEave = yEave + slope * thick - thick;
         if (roofCode) setPart(roofCode + '-N', (roofLabel || roofCode) + ' (North Slope)', { isRoof: true });
         addQuad(bRoof,    [ox0, yOver, oz0], [ox1, yOver, oz0], [ox1, yPeak, zm], [ox0, yPeak, zm], 6.0, true);
-        addQuad(ceilingBatch, [x1, yEave - thick, z0], [x0, yEave - thick, z0], [x0, yPeak - thick, zm], [x1, yPeak - thick, zm], 6.0, false);
+        addQuad(ceilingBatch, [cx1, cyEave, cz0], [cx0, cyEave, cz0], [cx0, yPeak - thick, zm], [cx1, yPeak - thick, zm], 6.0, false);
         addQuad(bSoffit,  [ox1, yOver - thick, oz0], [ox0, yOver - thick, oz0], [ox0, yEave - thick, z0], [ox1, yEave - thick, z0], 6.0, false);
         if (overhangW > 0) addQuad(bSoffit,  [x0, yEave - thick, z0], [ox0, yEave - thick, z0], [ox0, yPeak - thick, zm], [x0, yPeak - thick, zm], 6.0, false);
         if (overhangE > 0) addQuad(eastUnder,[ox1, yEave - thick, z0], [x1, yEave - thick, z0], [x1, yPeak - thick, zm], [ox1, yPeak - thick, zm], 6.0, false);
         if (roofCode) setPart(roofCode + '-S', (roofLabel || roofCode) + ' (South Slope)', { isRoof: true });
         addQuad(bRoof,    [ox1, yOver, oz1], [ox0, yOver, oz1], [ox0, yPeak, zm], [ox1, yPeak, zm], 6.0, true);
-        addQuad(ceilingBatch, [x0, yEave - thick, z1], [x1, yEave - thick, z1], [x1, yPeak - thick, zm], [x0, yPeak - thick, zm], 6.0, false);
+        addQuad(ceilingBatch, [cx0, cyEave, cz1], [cx1, cyEave, cz1], [cx1, yPeak - thick, zm], [cx0, yPeak - thick, zm], 6.0, false);
         addQuad(bSoffit,  [ox0, yOver - thick, oz1], [ox1, yOver - thick, oz1], [ox1, yEave - thick, z1], [ox0, yEave - thick, z1], 6.0, false);
         if (overhangW > 0) addQuad(bSoffit,  [ox0, yEave - thick, z1], [x0, yEave - thick, z1], [x0, yPeak - thick, zm], [ox0, yPeak - thick, zm], 6.0, false);
         if (overhangE > 0) addQuad(eastUnder,[x1, yEave - thick, z1], [ox1, yEave - thick, z1], [ox1, yPeak - thick, zm], [x1, yPeak - thick, zm], 6.0, false);
@@ -1726,15 +1786,15 @@
       setPart('EAST-WALL-NORTH', 'East Wing — North Wall');
       addWallWithOpenings(bShingleExt, bIntWall, 'Z', -15.2, 4, 22, eY0, eTop, 0.55, [
         { u0: 16.8, u1: 21.4, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-N', label: 'East Wing — Upper NE Corner Window (North)' }
-      ]);
+      ], eTop - 0.50, [], null, [4.55, 21.45]);
       setPart('EAST-WALL-SOUTH-STAIR-LOWER', 'East Wing — South Stairwell Wall (Lower)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY0, eY1, -0.55, []);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY0, eY1, -0.55, [], eY1, [], null, [4.55, 13.83]);
       setPart('EAST-WALL-SOUTH-STAIR-UPPER', 'East Wing — South Stairwell Wall (Upper)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY1, eTop, -0.55, []);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY1, eTop, -0.55, [], eTop - 0.50, [], null, [4.55, 13.83]);
       setPart('EAST-WALL-SOUTH-LOWER', 'East Wing — South Bedroom Wall (Lower)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY0, eY1, -0.55, []);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY0, eY1, -0.55, [], eY1, [], null, [13.83, 21.45]);
       setPart('EAST-WALL-SOUTH-UPPER', 'East Wing — South Bedroom Wall (Upper)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY1, eTop, -0.55, []);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY1, eTop, -0.55, [], eTop - 0.50, [], null, [13.83, 21.45]);
       setPart('EAST-WALL-EAST', 'East Wing — East Wall');
       addWallWithOpenings(bShingleExt, bIntWall, 'X', 22, -15.2, 7.47, eY0, eTop, -0.55, [
         { u0: -14.6, u1: -10.6, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-E', label: 'East Wing — Upper NE Corner Window (East)' },
@@ -1743,11 +1803,11 @@
         { u0: 1.825, u1: 3.65,  v0: eY1,       v1: eY1 + 6.8, type: 'french_door', code: 'EAST-BALCONY-DOOR-S', label: 'Master Bedroom — East Balcony French Door (South Leaf)' },
         { u0: 4.3,   u1: 6.5,   v0: eY1 + 2.4, v1: eY1 + 6.8, type: 'window', mullionV: false, code: 'EAST-WIN-SE-UPPER', label: 'Master Bedroom — Upper SE Balcony Window' },
         { u0: -5.03, u1: 7.47,  v0: eY0,       v1: eY1 - 0.90, type: 'open' }
-      ]);
+      ], eTop - 0.50, [], null, [-14.65, 6.92]);
       // Exterior portion of EAST-WALL-WEST (matches exact East endpoint of North Entry wall at x = 4.0)
       const ewExtZEnd = isRemodelD ? -14.12 : isRemodelC ? -12.11 : isRemodelB ? -7.49 : isRemodel ? -4.50 : 2.56;
       const mbLBot = (isRemodelC || isRemodelD) ? eY1 + 5.4 : eY1 + 5.0;
-      const mbRTop = (isRemodelC || isRemodelD) ? eY1 + 5.8 : eY1 + 7.0;
+      const mbRTop = (isRemodelC || isRemodelD) ? eY1 + 4.4 : eY1 + 7.0;
       const ewAllWins = [
         { u0: -12.0, u1: -9.5, v0: mbLBot,    v1: eY1 + 7.0, type: 'window', mullionV: false, code: 'EAST-WEST-WIN-MBATH-L', label: 'Upper Bathroom — Left Casement Window (Courtyard)' },
         { u0: -8.3,  u1: -5.7, v0: eY1 + 2.3, v1: mbRTop,    type: 'window', mullionV: false, code: 'EAST-WEST-WIN-MBATH-R', label: 'Upper Bathroom — Tall Right Vertical Window (Courtyard)' },
@@ -1760,46 +1820,70 @@
         ...ewAllWins.filter(w => w.u0 >= ewExtZEnd - 0.05)
       ];
       setPart('EAST-WALL-WEST', 'East Wing — West Wall (Courtyard Side)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'X', 4, -15.2, ewExtZEnd, eY0, eTop, 0.55, ewExtHoles);
+      addWallWithOpenings(bShingleExt, bIntWall, 'X', 4, -15.2, ewExtZEnd, eY0, eTop, 0.55, ewExtHoles, eTop - 0.55, [], null, [-14.65, ewExtZEnd]);
       // Interior portion of East Wing West wall (inside Foyer/Half Bath/Stairwell — drywall on BOTH faces, open for stairwell!)
       setPart('EAST-WALL-WEST-INT', 'East Wing — West Interior Wall (Foyer & Stairwell)');
-      addWallWithOpenings(bIntWall, bIntWall, 'X', 4, ewExtZEnd, 10.5, eY0, eTop, 0.55, ewIntHoles);
+      const yEwWestIntMax = (z) => {
+        if (z >= 10.05) return -1e9;
+        if (!isRemodel) return Math.min(eTop - 0.55, 17.2 + 4.6 * (1 - Math.abs(z - 6.30) / (z < 6.30 ? 3.74 : 3.75)) - 0.55);
+        if (z <= wz_N207_4) return Math.min(eTop - 0.55, yLivPlanar(4.0, z) - 0.55);
+        if (z <= wz_S207_4) return eTop - 0.55;
+        if (z <= wz_Br_4)   return Math.min(eTop - 0.55, eTop + (y_Br_4 - eTop) * ((z - wz_S207_4) / (wz_Br_4 - wz_S207_4)) - 0.55);
+        if (z <= 5.4045)    return Math.min(eTop - 0.55, 17.2 + 4.6 * ((z - 2.56) / 3.74) - 0.55);
+        if (z <= 7.1955)    return eTop - 0.55;
+        return Math.min(eTop - 0.55, 17.2 + 4.6 * ((10.05 - z) / 3.75) - 0.55);
+      };
+      addWallWithOpenings(
+        bIntWall, bIntWall, 'X', 4, ewExtZEnd, 10.5, eY0, eTop, 0.55, ewIntHoles, eTop - 0.55,
+        isRemodel ? [wz_N207_4, wz_S207_4, wz_Br_4, 5.4045, 7.1955, 10.05] : [5.4045, 7.1955, 10.05],
+        yEwWestIntMax
+      );
       // Exterior cedar cladding on West face of Stairwell SW corner & above Foyer/Bridge roofs (so no white drywall is ever exposed outdoors!)
       setPart('EAST-WALL-WEST', 'East Wing — West Wall (Courtyard Side)');
-      addQuad(bShingleExt, [3.995, eY0, 10.05], [3.995, eY0, 10.50], [3.995, eTop, 10.50], [3.995, eTop, 10.05], 5.5, false);
-      addQuad(bShingleExt, [3.995, eY0, Math.max(ewExtZEnd, 2.56)], [3.995, eY0, 10.05], [3.995, 8.50, 10.05], [3.995, 8.50, Math.max(ewExtZEnd, 2.56)], 5.5, false);
+      addQuad(bShingleExt, [3.96, eY0, 10.05], [3.96, eY0, 10.50], [3.96, eTop, 10.50], [3.96, eTop, 10.05], 5.5, false);
+      addQuad(bShingleExt, [3.96, eY0, Math.max(ewExtZEnd, 2.56)], [3.96, eY0, 10.05], [3.96, 8.50, 10.05], [3.96, 8.50, Math.max(ewExtZEnd, 2.56)], 5.5, false);
       if (!isRemodel) {
-        addTri(bShingleExt, [3.995, 17.2, 2.56], [3.995, eTop, 5.4045], [3.995, eTop, 2.56], 5.5);
+        addTri(bShingleExt, [3.96, 17.2, 2.56], [3.96, eTop, 5.4045], [3.96, eTop, 2.56], 5.5);
       } else {
         // Above Remodel Foyer North roof (ewExtZEnd .. wz_N207_4), respecting MBATH-L window cutout if present
         const zSegs = [...new Set([ewExtZEnd, wz_N207_4, ...((isRemodelC || isRemodelD) ? [-12.0, -9.5] : [])])].filter(z => z >= ewExtZEnd - 1e-4 && z <= wz_N207_4 + 1e-4).sort((a, b) => a - b);
         for (let i = 0; i < zSegs.length - 1; i++) {
           const za = zSegs[i], zb = zSegs[i + 1], zm = (za + zb) * 0.5;
-          const ya = Math.min(eTop, yLivPlanar(4.0, za)), yb = Math.min(eTop, yLivPlanar(4.0, zb));
+          const ya = Math.min(eTop, Math.max(eY1, yLivPlanar(4.0, za) - 0.40)), yb = Math.min(eTop, Math.max(eY1, yLivPlanar(4.0, zb) - 0.40));
           if ((isRemodelC || isRemodelD) && zm > -12.0 && zm < -9.5) {
             if (ya < mbLBot && yb < mbLBot) {
-              addQuad(bShingleExt, [3.995, ya, za], [3.995, yb, zb], [3.995, mbLBot, zb], [3.995, mbLBot, za], 5.5, false);
+              addQuad(bShingleExt, [3.96, ya, za], [3.96, yb, zb], [3.96, mbLBot, zb], [3.96, mbLBot, za], 5.5, false);
             }
-            addQuad(bShingleExt, [3.995, eY1 + 7.0, za], [3.995, eY1 + 7.0, zb], [3.995, eTop, zb], [3.995, eTop, za], 5.5, false);
+            addQuad(bShingleExt, [3.96, eY1 + 7.0, za], [3.96, eY1 + 7.0, zb], [3.96, eTop, zb], [3.96, eTop, za], 5.5, false);
           } else {
             if (zb < wz_N207_4 - 1e-3) {
-              addQuad(bShingleExt, [3.995, ya, za], [3.995, yb, zb], [3.995, eTop, zb], [3.995, eTop, za], 5.5, false);
+              addQuad(bShingleExt, [3.96, ya, za], [3.96, yb, zb], [3.96, eTop, zb], [3.96, eTop, za], 5.5, false);
             } else {
-              addTri(bShingleExt, [3.995, ya, za], [3.995, eTop, zb], [3.995, eTop, za], 5.5);
+              addTri(bShingleExt, [3.96, ya, za], [3.96, eTop, zb], [3.96, eTop, za], 5.5);
             }
           }
         }
         // Above Remodel Foyer South slope & Bridge North slope (wz_S207_4 .. 5.4045)
-        addTri(bShingleExt, [3.995, eTop, wz_S207_4], [3.995, y_Br_4, wz_Br_4], [3.995, eTop, wz_Br_4], 5.5);
-        addTri(bShingleExt, [3.995, y_Br_4, wz_Br_4], [3.995, eTop, 5.4045], [3.995, eTop, wz_Br_4], 5.5);
+        addTri(bShingleExt, [3.96, eTop, wz_S207_4], [3.96, y_Br_4, wz_Br_4], [3.96, eTop, wz_Br_4], 5.5);
+        addTri(bShingleExt, [3.96, y_Br_4, wz_Br_4], [3.96, eTop, 5.4045], [3.96, eTop, wz_Br_4], 5.5);
         setPart('EAST-WALL-WEST-INT', 'East Wing — West Interior Wall (Foyer & Stairwell)');
-        addTri(bIntWall, [3.995, eTop - 0.55, wz_N207_4], [3.995, eTop - 0.55, wz_S207_4], [3.995, 21.68, wz_R_4], 7.0);
+        addTri(bIntWall, [4.00, eTop - 0.55, wz_N207_4], [4.00, eTop - 0.55, wz_S207_4], [4.00, 21.18, wz_R_4], 7.0);
         setPart('EAST-WALL-WEST', 'East Wing — West Wall (Courtyard Side)');
       }
-      addTri(bShingleExt, [3.995, eTop, 7.1955], [3.995, 17.2, 10.05], [3.995, eTop, 10.05], 5.5);
+      addTri(bShingleExt, [3.96, eTop, 7.1955], [3.96, 17.2, 10.05], [3.96, eTop, 10.05], 5.5);
       // Trim ROOF-EAST West overhang past Foyer/Bridge enclosure so exterior shingles/soffits never intrude indoors
-      const eastRoofWestOvMaxZ = isRemodel ? ewExtZEnd : 4.95;
+      const eastRoofWestOvMaxZ = isRemodel ? ewExtZEnd : 4.55;
       addGableZ(4, 22, -15.2, 7.47, eTop, ePeak, bShingleExt, 0.9, 'ROOF-EAST', 'East Wing — Gable Roof', eastRoofWestOvMaxZ, true);
+      if (!isRemodel) {
+        const yOvE = eTop - 0.9 * (ePeak - eTop) / 9.0;
+        const zRo31 = 2.56 + 3.74 * (yOvE - 17.2) / 4.6;
+        const zSo40 = 2.56 + 3.74 * (eTop - 0.50 - 17.2) / 4.6;
+        setPart('ROOF-EAST-W', 'East Wing — Gable Roof (West Slope)', { isRoof: true });
+        addTri(bRoof,   [3.1, yOvE, 4.55], [4.0, eTop, 5.4045], [4.0, eTop, 4.55], 6.0);
+        addTri(bRoof,   [3.1, yOvE, 4.55], [3.1, yOvE, zRo31], [4.0, eTop, 5.4045], 6.0);
+        addTri(bSoffit, [3.1, yOvE - 0.50, 4.55], [4.0, eTop - 0.50, 4.55], [4.0, eTop - 0.50, zSo40 - 0.02], 6.0);
+        addTri(bTrim,   [3.1, yOvE - 0.50, 4.55], [3.1, yOvE, zRo31], [3.1, yOvE, 4.55], 4.0);
+      }
       // Stairwell South projection shed roof (x = 4..13.83, z = 7.47..10.5) per 1977 & Tesla plans
       setPart('ROOF-STAIR-SHED', 'Stairwell — South Shed Roof', { isRoof: true });
       {
@@ -1951,9 +2035,9 @@
       addQuad(bIntWall, [13.41, eY0, 7.47], [13.83, eY0, 7.47], [13.83, eTop - 0.1, 7.47], [13.41, eTop - 0.1, 7.47], 6, false);
       addBox(bIntWall, 13.62, eY1 + 6.8, 3.47, 14.04, eTop - 0.1, 7.47, 6, false);   // Header over Master doorway
       // Flat stairwell ceiling + recessed lights over UP stairs & upper landing
-      addQuad(bCeiling, [4.0, eTop - 0.12, 3.89], [13.83, eTop - 0.12, 3.89], [13.83, eTop - 0.12, 10.1], [4.0, eTop - 0.12, 10.1], 6, false);
-      addBox(bWhiteDoor, 8.2, eTop - 0.14, 5.2, 8.8, eTop - 0.08, 5.8, 2, false);
-      addBox(bWhiteDoor, 11.4, eTop - 0.14, 5.2, 12.0, eTop - 0.08, 5.8, 2, false);
+      addQuad(bCeiling, [4.55, eTop - 0.50, 3.89], [13.41, eTop - 0.50, 3.89], [13.41, eTop - 0.50, 9.95], [4.55, eTop - 0.50, 9.95], 6, false);
+      addBox(bWhiteDoor, 8.2, eTop - 0.52, 5.2, 8.8, eTop - 0.46, 5.8, 2, false);
+      addBox(bWhiteDoor, 11.4, eTop - 0.52, 5.2, 12.0, eTop - 0.46, 5.8, 2, false);
       // Prominent chestnut wood door casing proud of wall
       addBox(bTrim, 13.54, eY1, 3.82, 14.10, eY1 + 6.85, 4.08, 4, true);
       addBox(bTrim, 13.54, eY1, 7.05, 14.10, eY1 + 6.85, 7.31, 4, true);
@@ -2390,14 +2474,14 @@
       }
 
       setPart('ENTRY-WALL-SOUTH', 'Entry Bridge — South Wall');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.05, -8.84, 4.0, 8.45, 17.2, -0.55, []);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.05, -8.84, 4.0, 8.45, 17.2, -0.55, [], 16.70, [], null, [-8.29, 3.45]);
       setPart('ENTRY-WALL-WEST-RETURN', 'Entry Foyer — West Return Wall (Between Living & Entry South)');
       addWallWithOpenings(bShingleExt, bIntWall, 'X', -8.84, 8.35, 10.05, 9.0, 17.2, 0.55, [
         { u0: 8.40, u1: 9.45, v0: 9.4, v1: 15.8, type: 'window', code: 'ENTRY-WIN-WEST-NARROW', label: 'Entry Foyer — Vertical Narrow Window (West Return)' }
-      ]);
-      addBox(bIntWall, -8.84, 9.0, isRemodel ? 7.60 : 7.80, -8.29, 17.2, 8.35, 7.0, false);
+      ], 16.70, [], null, [8.35, 9.50]);
+      addBox(bIntWall, -8.84, 9.0, isRemodel ? 7.60 : 7.80, -8.29, 16.70, 8.35, 7.0, false);
       addTri(bShingleExt, [-8.84, 17.2, 8.35], [-8.84, 17.2, 10.05], [-8.84, 19.28, 8.35], 5.5);
-      addTri(bIntWall,    [-8.29, 17.2, 7.80],  [-8.29, 17.2, 10.05], [-8.29, 19.96, 7.80], 7.0);
+      addTri(bIntWall,    [-8.29, 16.70, 7.80], [-8.29, 16.70, 10.05], [-8.29, 19.46, 7.80], 7.0);
       {
         const zBrInt0 = 5.4045, zBrInt1 = 7.1955;
         const xBrPeakE = 4.00 + (21.8 - 20.7) * (9.0 / 5.5);
@@ -2427,7 +2511,8 @@
           addQuad(bCeiling, [bOx1, y_Br_4 - bThick, wz_Br_4], [brW_pt[0], brW_pt[1] - bThick, brW_pt[2]], [brWRidge_pt[0], bPeak - bThick, bZm], [bOx1, bPeak - bThick, bZm], 6.0, false);
           setPart('ROOF-BRIDGE-S', 'Entry Bridge — Gable Roof (South Slope)', { isRoof: true });
           addQuad(bRoof,    [bOx1, bYOver, bOz1], [-8.84, bYOver, bOz1], brWRidge_pt, [bOx1, bPeak, bZm], 6.0, true);
-          addQuad(bCeiling, [-8.84, 17.2 - bThick, 10.05], [bOx1, 17.2 - bThick, 10.05], [bOx1, bPeak - bThick, bZm], [brWRidge_pt[0], bPeak - bThick, bZm], 6.0, false);
+          const brCeilS_y = 17.2 + bSlope * 0.50 - bThick;
+          addQuad(bCeiling, [-8.84, brCeilS_y, 9.55], [bOx1, brCeilS_y, 9.55], [bOx1, bPeak - bThick, bZm], [brWRidge_pt[0], bPeak - bThick, bZm], 6.0, false);
           addQuad(bSoffit,  [-8.84, bYOver - bThick, bOz1], [bOx1, bYOver - bThick, bOz1], [bOx1, 17.2 - bThick, 10.05], [-8.84, 17.2 - bThick, 10.05], 6.0, false);
         }
         // Exact 3D valley peak junction above eTop=20.7 where ROOF-BRIDGE meets ROOF-EAST West slope (clad outside in shingles)
@@ -2591,17 +2676,17 @@
       addWallWithOpenings(bShingleOld, bIntWall, 'Z', -13.15, -37.17, -16.83, 9.0, 16.2, 0.55, [
         { u0: -31.2, u1: -27.4, v0: 9.5, v1: 15.4, type: 'window', mullionV: true, mullionH: 0.30, code: 'LIVING-WIN-N-WEST', label: 'Living-Dining — North Paired Window (West)' },
         { u0: -26.8, u1: -23.0, v0: 9.5, v1: 15.4, type: 'window', mullionV: true, mullionH: 0.30, code: 'LIVING-WIN-N-EAST', label: 'Living-Dining — North Paired Window (East)' }
-      ]);
+      ], 16.00, [], null, [-36.62, -16.83]);
       // Living-Dining South Wall: Fireplace Bay (-37.17..-21.62) + 7'-4" Alcove (-21.62..-14.29) + East Dining (-14.29..-5.80)
       if (!isRemodel) {
         setPart('LIVING-WALL-SOUTH', 'Living-Dining — South Wall (31\'-6")');
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', 8.0, -37.17, -5.80, 9.0, 16.2, -0.55, [
           { u0: -21.62, u1: -14.29, v0: 9.0, v1: 16.2, type: 'open' }
-        ]);
+        ], 15.95, [], null, [-36.62, -5.80]);
         // Recessed South French Door Porch Alcove (7'-4" wide × 5'-8" deep per Sheet 3)
         setPart('LIVING-SOUTH-ALCOVE', 'Living-Dining — South Recessed French Door Alcove (7\'-4" × 5\'-8")');
-        addWallWithOpenings(bShingleOld, bIntWall, 'X', -21.62, 2.35, 8.0, 9.0, 16.2, -0.55, []);
-        addWallWithOpenings(bShingleOld, bIntWall, 'X', -14.29, 2.35, 8.0, 9.0, 16.2,  0.55, []);
+        addWallWithOpenings(bShingleOld, bIntWall, 'X', -21.62, 2.35, 8.0, 9.0, 16.00, -0.55, [], 15.95, [], null, [2.35, 7.45]);
+        addWallWithOpenings(bShingleOld, bIntWall, 'X', -14.29, 2.35, 8.0, 9.0, 16.00,  0.55, [], 15.95, [], null, [2.35, 7.45]);
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', 2.35, -21.62, -14.29, 9.0, 16.2, -0.55, [
           { u0: -20.60, u1: -18.10, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-W', label: 'Living-Dining — South French Door (West)' },
           { u0: -17.85, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-E', label: 'Living-Dining — South French Door (East)' }
@@ -2618,7 +2703,7 @@
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', 8.0, -37.17, -5.80, 9.0, 16.2, -0.55, [
           { u0: -20.60, u1: -18.10, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-W', label: 'Remodel — Flush South French Door (West)' },
           { u0: -17.85, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-E', label: 'Remodel — Flush South French Door (East)' }
-        ]);
+        ], 15.95, [], null, [-36.62, -5.80]);
         setPart('REMODEL-LIVING-FLOOR-EXT', 'Remodel — Expanded Living Room Floor (Infilled South Alcove)');
         addBox(bIntFloor, -21.9, 8.4, 2.2, -14.1, 9.0, 7.9, 5.0, false);
       }
@@ -2646,14 +2731,20 @@
       addWallWithOpenings(bShingleOld, bIntWall, 'X', -37.17, -13.15, -1.60, 9.0, 16.2, 0.55, [
         { u0: -8.6,  u1: -6.35, v0: 9.0, v1: 15.4, type: 'french_door', code: 'LIVING-WEST-DOOR-N', label: 'Living-Dining — West Patio Double Door (North Leaf)' },
         { u0: -6.35, u1: -4.1,  v0: 9.0, v1: 15.4, type: 'french_door', code: 'LIVING-WEST-DOOR-S', label: 'Living-Dining — West Patio Double Door (South Leaf)' }
-      ]);
+      ], (z) => Math.min(16.2, 22.2 - (6.0 / 10.575) * Math.abs(z + 2.575) - 0.50), [-12.27], null, [-12.60, -1.60]);
       setPart('LIVING-WALL-WEST-DEN', 'Living-Dining — Interior Partition to Den');
-      addWallWithOpenings(bIntWall, bIntWall, 'X', -37.17, -1.60, 8.0, 9.0, 16.2, 0.55, [
-        { u0: 0.65, u1: 3.45, v0: 9.0, v1: 15.20, type: 'open' }
-      ]);
+      {
+        const yLivDenIntMax = (z) => Math.min(16.2, 22.2 - (6.0 / 10.575) * Math.abs(z + 2.575) - 0.50);
+        const yLivDenExtMax = (z) => (z < -1.05 || z > 7.45) ? -1e9 : Math.min(16.2, 17.4 - 0.625 * Math.abs(z - 3.20) - 0.50);
+        addWallWithOpenings(bIntWall, bIntWall, 'X', -37.17, -1.60, 0.48, 9.0, 16.2, 0.55, [], yLivDenIntMax, [-1.05], yLivDenExtMax, [-1.60, 0.48]);
+        addWallWithOpenings(bIntWall, bIntWall, 'X', -37.17, 0.48, 5.12, 9.0, 16.2, 0.55, [
+          { u0: 0.65, u1: 3.45, v0: 9.0, v1: 15.20, type: 'open' }
+        ], yLivDenIntMax, [1.28, 2.08, 3.20, 4.32], yLivDenExtMax, [0.48, 5.12]);
+        addWallWithOpenings(bIntWall, bIntWall, 'X', -37.17, 5.12, 8.00, 9.0, 16.2, 0.55, [], yLivDenIntMax, [7.45], yLivDenExtMax, [5.12, 7.45]);
+      }
       // Clad tiny West exterior wall triangles above ROOF-DEN (14.4..16.2) in shingles & close Den doorway jambs/header
-      addTri(bShingleOld, [-37.175, 14.4, -1.60], [-37.175, 16.2, 1.28], [-37.175, 16.2, -1.60], 5.5);
-      addTri(bShingleOld, [-37.175, 14.4, 8.00],  [-37.175, 16.2, 8.00], [-37.175, 16.2, 5.12], 5.5);
+      addTri(bShingleOld, [-37.17, 14.35, -1.60], [-37.17, 16.20, 1.28], [-37.17, 16.20, -1.60], 5.5);
+      addTri(bShingleOld, [-37.17, 14.35, 8.00],  [-37.17, 16.20, 8.00], [-37.17, 16.20, 5.12], 5.5);
       addQuad(bIntWall, [-37.17, 9.0, 0.65], [-36.62, 9.0, 0.65], [-36.62, 15.20, 0.65], [-37.17, 15.20, 0.65], 7.0, false);
       addQuad(bIntWall, [-37.17, 9.0, 3.45], [-36.62, 9.0, 3.45], [-36.62, 15.20, 3.45], [-37.17, 15.20, 3.45], 7.0, false);
       addQuad(bIntWall, [-37.17, 15.20, 0.65], [-37.17, 15.20, 3.45], [-36.62, 15.20, 3.45], [-36.62, 15.20, 0.65], 7.0, false);
@@ -2688,6 +2779,8 @@
         const yOvL = 16.2 - ((22.2 - 16.2) / 10.575) * 0.8;
         const yLivN105 = 22.2 - (6.0 / 10.575) * (-2.575 + 10.5);
         const yLivN764 = 22.2 - (6.0 / 10.575) * (-2.575 + 7.64);
+        const yLivN1058 = 22.2 - (6.0 / 10.575) * (-2.575 + 10.58);
+        const yLivN767 = 22.2 - (6.0 / 10.575) * (-2.575 + 7.67);
         setPart('ROOF-LIVING-N', 'Living-Dining — Main Gable Roof (North Slope)', { isRoof: true });
         addQuad(bRoof,    [-17.40, yLivN105, -10.5], [livEastX1, yLivN105, -10.5], [livEastX1, 22.2, -2.575], [-17.40, 22.2, -2.575], 6.0, true);
         addQuad(bCeiling, [livEastX1, yLivN105 - 0.5, -10.5], [-17.40, yLivN105 - 0.5, -10.5], [-17.40, 21.7, -2.575], [livEastX1, 21.7, -2.575], 6.0, false);
@@ -2695,11 +2788,11 @@
         addQuad(bIntWall, [-16.83, 15.7, -13.15], [-16.83, yLivN105 - 0.5, -10.5], [-16.83, 17.92, -10.5], [-16.83, 16.27, -13.15], 7.0, false);
         if (!isRemodel) {
           addQuad(bRoof,    [-8.0, yLivN105, -10.5], [-6.19, yLivN105, -10.5], [-6.19, yLivN764, -7.64], [-8.0, yLivN764, -7.64], 6.0, true);
-          addQuad(bCeiling, [-6.20, yLivN105 - 0.5, -10.5], [-8.0, yLivN105 - 0.5, -10.5], [-8.0, yLivN764 - 0.5, -7.64], [-6.20, yLivN764 - 0.5, -7.64], 6.0, false);
+          addQuad(bCeiling, [-6.32, yLivN1058 - 0.5, -10.58], [-8.0, yLivN1058 - 0.5, -10.58], [-8.0, yLivN767 - 0.5, -7.67], [-6.32, yLivN767 - 0.5, -7.67], 6.0, false);
           addQuad(bShingleOld, [-6.19, 14.80, -7.64], [-6.19, 17.047, -10.5], [-6.19, yLivN105, -10.5], [-6.19, yLivN764, -7.64], 5.5, false);
-          addQuad(bIntWall, [-6.20, 17.047, -10.5], [-6.20, 14.80, -7.67], [-6.20, yLivN764 - 0.5, -7.67], [-6.20, yLivN105 - 0.5, -10.5], 7.0, false);
+          addQuad(bIntWall, [-6.32, 17.047, -10.5], [-6.32, 14.80, -7.67], [-6.32, yLivN764 - 0.5, -7.67], [-6.32, yLivN105 - 0.5, -10.5], 7.0, false);
           addQuad(bShingleOld, [-7.05, 14.80, -7.63], [-6.19, 14.80, -7.63], [-6.19, yLivN764, -7.63], [-7.05, yLivN764, -7.63], 5.5, false);
-          addQuad(bIntWall, [-6.20, 14.80, -7.67], [-7.05, 14.80, -7.67], [-7.05, yLivN764 - 0.5, -7.67], [-6.20, yLivN764 - 0.5, -7.67], 7.0, false);
+          addQuad(bIntWall, [-6.32, 14.80, -7.67], [-7.05, 14.80, -7.67], [-7.05, yLivN764 - 0.5, -7.67], [-6.32, yLivN764 - 0.5, -7.67], 7.0, false);
           addQuad(bIntWall, [-7.05, 14.80, -7.64], [-7.05, 14.80, -7.67], [-7.05, yLivN764 - 0.5, -7.67], [-7.05, yLivN764 - 0.5, -7.64], 7.0, false);
         }
         setPart('ROOF-LIVING-S', 'Living-Dining — Main Gable Roof (South Slope)', { isRoof: true });
@@ -2893,7 +2986,7 @@
       setPart('KITCHEN-WALL-NORTH', 'Kitchen Bump-Out — North Wall');
       addWallWithOpenings(bShingleOld, bIntWall, 'Z', -15.53, -16.83, -2.70, 9.0, 14.8, 0.55, [
         { u0: -11.5, u1: -8.5, v0: 11.8, v1: 14.1, type: 'open' }
-      ]);
+      ], 14.35, [], null, [-16.28, -3.25]);
       // Garden / Greenhouse Box Window projecting 1'-0" North (z = -16.53..-15.53) with glass top & sides
       setPart('KITCHEN-WIN-NORTH', 'Kitchen — North Garden Box Window (1\' Out)');
       {
@@ -2929,22 +3022,23 @@
         addQuad(bGlass, [gx1, by0 + ft, bz1 - ft], [gx1, by0 + ft, bz0 + ft], [gx1, by1 - ft, bz0 + ft], [gx1, by1 - ft, bz1 - ft], 4, false);
       }
       setPart('KITCHEN-WALL-WEST', 'Kitchen Bump-Out — West Wall');
-      addWallWithOpenings(bShingleOld, bIntWall, 'X', -16.83, -15.53, -13.15, 9.0, 14.8, 0.55, []);
+      addWallWithOpenings(bShingleOld, bIntWall, 'X', -16.83, -15.53, -13.15, 9.0, 14.8, 0.55, [], 14.35, [], null, [-14.98, -13.15]);
       addTri(bShingleOld, [-16.83, 14.8, -15.53], [-16.83, 14.8, -13.15], [-16.83, rkBot(-13.15), -13.15], 5.5);
-      addTri(bIntWall,    [-16.28, 14.8, -13.15], [-16.28, 14.8, -15.53], [-16.28, rkBot(-13.15), -13.15], 7.0);
+      addTri(bIntWall,    [-16.28, 14.35, -13.15], [-16.28, 14.35, -14.98], [-16.28, rkBot(-13.15), -13.15], 7.0);
       if (!showStoveRemodel) {
         setPart('INT-KITCHEN-WALL-WEST', 'Kitchen — Interior West & SW Partition Wall');
         const yKwEave = rkBot(-13.15);
         const yKwMid  = rkBot(-10.5);
+        const yKwLivMid = yLivSlope(-10.5) - 0.50;
         const yKwTop  = yLivSlope(-7.64) - 0.50;
         const yKwRet  = yLivSlope(-8.06) - 0.55;
         addBox(bIntWall, -16.83, 9.0, -13.15, -16.28, yKwEave, -7.64, 7.0, false);
         addTri(bIntWall, [-16.83, yKwEave, -13.15], [-16.83, yKwEave, -10.5], [-16.83, yKwMid, -10.5], 7.0);
         addTri(bIntWall, [-16.83, yKwEave, -10.5], [-16.83, yKwEave, -7.64], [-16.83, yKwTop, -7.64], 7.0);
-        addTri(bIntWall, [-16.83, yKwEave, -10.5], [-16.83, yKwTop, -7.64], [-16.83, yKwMid, -10.5], 7.0);
+        addTri(bIntWall, [-16.83, yKwEave, -10.5], [-16.83, yKwTop, -7.64], [-16.83, yKwLivMid, -10.5], 7.0);
         addTri(bIntWall, [-16.28, yKwEave, -10.5], [-16.28, yKwEave, -13.15], [-16.28, yKwMid, -10.5], 7.0);
         addTri(bIntWall, [-16.28, yKwEave, -7.64], [-16.28, yKwEave, -10.5], [-16.28, yKwTop, -7.64], 7.0);
-        addTri(bIntWall, [-16.28, yKwTop, -7.64], [-16.28, yKwEave, -10.5], [-16.28, yKwMid, -10.5], 7.0);
+        addTri(bIntWall, [-16.28, yKwTop, -7.64], [-16.28, yKwEave, -10.5], [-16.28, yKwLivMid, -10.5], 7.0);
         addBox(bIntWall, -16.83, 9.0, -8.06, -12.35, yKwRet, -7.64, 7.0, false);
         addBox(bIntWall, -12.35, 9.0, -8.06, -10.10, 11.79, -7.94, 7.0, false); // Beneath counter overhang
         addBox(bIntWall, -12.35, 9.0, -7.94, -10.10, 12.02, -7.64, 7.0, false); // Counter-height continuation behind counter to East end
@@ -2957,32 +3051,32 @@
       if (!isRemodel) {
         addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, -15.53, -7.64, 9.0, 14.8, -0.55, [
           { u0: -12.6, u1: -8.6, v0: 10.6, v1: 14.2, type: 'window', mullionV: true, mullionH: 0.25, code: 'KITCHEN-WIN-EAST', label: 'Kitchen — East Courtyard Window' }
-        ]);
+        ], 14.35, [], null, [-14.98, -8.19]);
         const kGableZ = -11.585, kGablePeak = 17.9;
         addTri(bShingleOld, [-2.70, 14.8, -15.53], [-2.70, kGablePeak, kGableZ], [-2.70, 14.8, -7.64], 5.5);
-        addTri(bIntWall,    [-3.25, 14.8, -7.64], [-3.25, kGablePeak, kGableZ], [-3.25, 14.8, -15.53], 7.0);
+        addTri(bIntWall,    [-3.25, 14.35, -8.19], [-3.25, kGablePeak - 0.50, kGableZ], [-3.25, 14.35, -14.98], 7.0);
         addEdge([-2.70, 14.8, -15.53], [-2.70, kGablePeak, kGableZ], false);
         addEdge([-2.70, 14.8, -7.64],  [-2.70, kGablePeak, kGableZ], false);
       } else if (isRemodelC) {
-        addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, -15.53, -13.53, 9.0, 14.8, -0.55, []);
+        addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, -15.53, -13.53, 9.0, 14.8, -0.55, [], 14.35, [], null, [-14.98, -13.53]);
         const yStubTop = yLivSlope(-13.53) - 0.5;
         addTri(bShingleOld, [-2.70, 14.8, -15.53], [-2.70, yStubTop, -13.53], [-2.70, 14.8, -13.53], 5.5);
-        addTri(bIntWall,    [-3.25, 14.8, -13.53], [-3.25, yStubTop, -13.53], [-3.25, 14.8, -15.53], 7.0);
+        addTri(bIntWall,    [-3.25, 14.35, -13.53], [-3.25, yStubTop, -13.53], [-3.25, 14.35, -14.98], 7.0);
       } else if (!isRemodelD) {
         const kwEnd = isRemodelB ? -8.90 : -7.64;
         const kwMid = isRemodelB ? -12.1 : -11.6;
         const win0  = isRemodelB ? -11.8 : -11.3;
         const win1  = isRemodelB ? -9.20 : -8.3;
         const kwTop = isRemodelB ? 16.9 : 17.2;
-        addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, -15.53, kwMid, 9.0, 14.8, -0.55, []);
+        addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, -15.53, kwMid, 9.0, 14.8, -0.55, [], 14.35, [], null, [-14.98, kwMid]);
         addWallWithOpenings(bShingleOld, bIntWall, 'X', -2.70, kwMid, kwEnd, 9.0, kwTop, -0.55, [
           { u0: win0, u1: win1, v0: 10.6, v1: kwTop - 0.4, type: 'window', code: 'REMODEL-KITCHEN-WIN-E-UP', label: 'Remodel Kitchen — Reused Courtyard Window (Upper)' },
           { u0: win0, u1: win1, v0: 9.1,  v1: 10.4,        type: 'window', code: 'REMODEL-KITCHEN-WIN-E-LO', label: 'Remodel Kitchen — Reused Courtyard Window (Lower)' }
-        ]);
+        ], kwTop - 0.45, [], null, [kwMid, kwEnd]);
         addTri(bShingleOld, [-2.70, 14.8, -15.53], [-2.70, kwTop, kwMid], [-2.70, 14.8, kwMid], 5.5);
-        addTri(bIntWall,    [-3.25, 14.8, kwMid], [-3.25, kwTop, kwMid], [-3.25, 14.8, -15.53], 7.0);
+        addTri(bIntWall,    [-3.25, 14.35, kwMid], [-3.25, kwTop - 0.45, kwMid], [-3.25, 14.35, -14.98], 7.0);
         addTri(bShingleOld, [-2.70, kwTop, kwMid], [-2.70, yLivSlope(kwEnd) - 0.5, kwEnd], [-2.70, kwTop, kwEnd], 5.5);
-        addTri(bIntWall,    [-3.25, kwTop, kwEnd], [-3.25, yLivSlope(kwEnd) - 0.5, kwEnd], [-3.25, kwTop, kwMid], 7.0);
+        addTri(bIntWall,    [-3.25, kwTop - 0.45, kwEnd], [-3.25, yLivSlope(kwEnd) - 0.5, kwEnd], [-3.25, kwTop - 0.45, kwMid], 7.0);
         // Close South cavity end of KITCHEN-WALL-EAST (between x=-3.25 and -2.70 at kwEnd) so exterior shingles cannot be seen from inside
         addQuad(bIntWall, [-3.25, 9.0, kwEnd], [-2.70, 9.0, kwEnd], [-2.70, yLivSlope(kwEnd) - 0.5, kwEnd], [-3.25, yLivSlope(kwEnd) - 0.5, kwEnd], 7.0, false);
       }
@@ -2991,7 +3085,7 @@
         setPart('KITCHEN-WALL-SOUTH', 'Kitchen Bump-Out — South Return Wall');
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', -7.64, -7.05, -2.70, 9.0, 14.8, -0.55, [
           { u0: -6.2, u1: -3.5, v0: 10.6, v1: 14.2, type: 'window', mullionV: true, mullionH: 0.25, code: 'KITCHEN-WIN-SOUTH', label: 'Kitchen — South Courtyard Window' }
-        ]);
+        ], 14.35, [], null, [-7.05, -3.25]);
       }
 
       function addSlopedSlab(batch, fasciaBatch, x0, x1, z0, z1, yTopFn, yBotFn, sides = { n: true, s: true, w: true, e: true }, inBox = null) {
@@ -3020,15 +3114,17 @@
         if (sides.e) addQuad(fasciaBatch, b10, t10, t11, b11, 4.0, true);
       }
 
-      const kitIn = { x0: -16.83, x1: (isRemodelC || isRemodelD) ? -1.9 : -2.70, z0: -15.53, z1: -7.64 };
+      const kitMainIn = { x0: -16.83, x1: isRemodel ? ((isRemodelC || isRemodelD) ? -1.9 : -2.70) : -6.28, z0: -15.53, z1: -10.62 };
+      const kitEastIn = { x0: -6.12,  x1: -3.25, z0: -15.53, z1: -7.64 };
       setPart('ROOF-KITCHEN-MAIN', 'Kitchen — Main Sloped Roof', { isRoof: true });
-      addSlopedSlab(bRoof, bTrim, -17.4, isRemodel ? -1.9 : -6.2, -16.3, -10.5, rkTop, rkBot, { n: true, s: false, w: true, e: isRemodel && !isRemodelC && !isRemodelD }, kitIn);
+      addSlopedSlab(bRoof, bTrim, -17.4, isRemodel ? -1.9 : -6.2, -16.3, -10.5, rkTop, rkBot, { n: true, s: false, w: true, e: isRemodel && !isRemodelC && !isRemodelD }, kitMainIn);
       // Close step between ROOF-KITCHEN-MAIN (rkTop=18.37/rkBot=17.92) & ROOF-LIVING-N (yLivSlope=17.70/ceil=17.20) along z=-10.5 (all modes!)
       {
         const yL105 = yLivSlope(-10.5);
         const stepX1 = -6.2;
+        const stepIntX1 = isRemodel ? -6.2 : -6.28;
         addQuad(bTrim,    [-17.4, yL105, -10.5], [stepX1, yL105, -10.5], [stepX1, rkTop(-10.5), -10.5], [-17.4, rkTop(-10.5), -10.5], 4.0, true);
-        addQuad(bIntWall, [stepX1, yL105 - 0.5, -10.50], [-16.83, yL105 - 0.5, -10.50], [-16.83, rkBot(-10.52), -10.52], [stepX1, rkBot(-10.52), -10.52], 7.0, false);
+        addQuad(bIntWall, [stepIntX1, yL105 - 0.5, -10.58], [-16.83, yL105 - 0.5, -10.58], [-16.83, rkBot(-10.58), -10.58], [stepIntX1, rkBot(-10.58), -10.58], 7.0, false);
       }
       if (!isRemodel) {
         const kaTopN = (z) => 15.25 + (18.35 - 15.25) * ((z + 15.53) / 3.945);
@@ -3036,18 +3132,16 @@
         const kaTopS = (z) => 18.35 - (18.35 - 15.25) * ((z + 11.585) / 3.945);
         const kaBotS = (z) => kaTopS(z) - 0.45;
         setPart('ROOF-KITCHEN-EAST-N', 'Kitchen — East A-Frame Roof (North Slope)', { isRoof: true });
-        addSlopedSlab(bRoof, bTrim, -6.2, -1.9, -16.3, -11.585, kaTopN, kaBotN, { n: true, s: false, w: false, e: true }, kitIn);
+        addSlopedSlab(bRoof, bTrim, -6.2, -1.9, -16.3, -11.585, kaTopN, kaBotN, { n: true, s: false, w: false, e: true }, kitEastIn);
         setPart('ROOF-KITCHEN-EAST-S', 'Kitchen — East A-Frame Roof (South Slope)', { isRoof: true });
-        addSlopedSlab(bRoof, bTrim, -6.2, -1.9, -11.585, -7.0,  kaTopS, kaBotS, { n: false, s: true, w: false, e: true }, kitIn);
+        addSlopedSlab(bRoof, bTrim, -6.2, -1.9, -11.585, -7.0,  kaTopS, kaBotS, { n: false, s: true, w: false, e: true }, kitEastIn);
         // Close vertical step cheek at x = -6.2: bTrim exterior strictly above rkTop, bIntWall interior tucked strictly inside East Kitchen (x = -6.12)
         const zKC = -11.124;
         addTri(bIntWall, [-6.12, 14.80, -15.53], [-6.12, rkBot(-11.585), -11.585], [-6.12, kaBotN(-11.585), -11.585], 7.0);
         addTri(bIntWall, [-6.12, rkBot(-11.585), -11.585], [-6.12, rkBot(zKC), zKC], [-6.12, kaBotN(-11.585), -11.585], 7.0);
         addTri(bTrim,    [-6.20, rkTop(-15.53), -15.53], [-6.20, kaTopN(-11.585), -11.585], [-6.20, rkTop(-11.585), -11.585], 4.0);
         addTri(bTrim,    [-6.20, rkTop(-11.585), -11.585], [-6.20, kaTopN(-11.585), -11.585], [-6.20, rkTop(zKC), zKC], 4.0);
-        addTri(bIntWall, [-6.12, rkBot(zKC), zKC], [-6.12, rkBot(-10.5), -10.5], [-6.12, kaBotS(-10.5), -10.5], 7.0);
         addTri(bTrim,    [-6.20, rkTop(zKC), zKC], [-6.20, kaTopS(-10.5), -10.5], [-6.20, rkTop(-10.5), -10.5], 4.0);
-        addQuad(bIntWall, [-6.12, kaBotS(-10.5), -10.5], [-6.12, kaBotS(-7.64), -7.64], [-6.12, kaTopS(-7.64) - 0.1, -7.64], [-6.12, kaTopS(-10.5) - 0.1, -10.5], 7.0, false);
         addQuad(bTrim,    [-6.195, yLivSlope(-10.5), -10.5], [-6.195, yLivSlope(-7.64), -7.64], [-6.195, kaTopS(-7.64), -7.64], [-6.195, kaTopS(-10.5), -10.5], 4.0, true);
         addQuad(bTrim,    [-6.20, kaBotS(-7.64), -7.64], [-6.20, kaBotS(-7.0), -7.0],   [-6.20, kaTopS(-7.0), -7.0],   [-6.20, kaTopS(-7.64), -7.64], 4.0, true);
       }
@@ -3200,16 +3294,16 @@
       setPart('DEN-WALL-NORTH', 'Den — North Wall (9\'-3")');
       addWallWithOpenings(bShingleOld, bIntWall, 'Z', -1.60, -46.42, -37.17, 9.0, 14.4, 0.55, [
         { u0: -43.8, u1: -40.2, v0: 11.4, v1: 14.0, type: 'window', mullionV: true, mullionH: 0.25, code: 'DEN-WIN-NORTH', label: 'Den — North Window' }
-      ]);
+      ], 14.15, [], null, [-45.87, -37.17]);
       setPart('DEN-WALL-SOUTH', 'Den — South Wall (Flush with Living South)');
-      addWallWithOpenings(bShingleOld, bIntWall, 'Z', 8.0, -46.42, -37.17, 9.0, 14.4, -0.55, []);
+      addWallWithOpenings(bShingleOld, bIntWall, 'Z', 8.0, -46.42, -37.17, 9.0, 14.4, -0.55, [], 13.90, [], null, [-45.87, -37.17]);
       setPart('DEN-WALL-WEST', 'Den — West Wall (9\'-7")');
       addWallWithOpenings(bShingleOld, bIntWall, 'X', -46.42, -1.60, 8.0, 9.0, 14.4, 0.55, [
         { u0: 1.2, u1: 5.2, v0: 11.4, v1: 14.0, type: 'window', mullionV: true, mullionH: 0.25, code: 'DEN-WIN-WEST', label: 'Den — West Window' }
-      ]);
+      ], (z) => Math.min(14.4, 17.4 - 0.625 * Math.abs(z - 3.20) - 0.50), [-0.80, 7.20], null, [-1.05, 7.45]);
       addGableX(-46.42, -37.17, -1.60, 8.0, 14.4, 17.4, bShingleOld, 0.65, 'ROOF-DEN', 'Den — Gable Roof', true, false, bCeiling, bIntWall, false, 0.65, 0.0);
       // Interior drywall closing Den East gable wall & ceiling peak cleanly clear of LIVING gable shingles
-      addTri(bIntWall, [-37.20, 14.35, -1.60], [-37.20, 14.35, 8.0], [-37.20, 17.4, 3.20], 7.0);
+      addTri(bIntWall, [-37.20, 13.90, -1.60], [-37.20, 13.90, 8.0], [-37.20, 16.90, 3.20], 7.0);
       // Sample Living-Dining East seam (lx = -8.0) in world space for seamless !isRemodel stitch to x = -8.84
       const livP_C  = xformPt([-8.0, 22.2 - (6.0 / 10.575) * (-2.575 + 7.64), -7.64]);
       const livP_R  = xformPt([-8.0, 22.2, -2.575]);
@@ -3220,6 +3314,47 @@
 
       // Orthogonal Living-Dining East Courtyard Wall & Gable (x = -8.84, dead-vertical meeting Entry North z=2.56 & Kitchen South)
       if (!isRemodel) {
+        const yLivGable = (z) => 22.2 - (6.0 / 10.575) * Math.abs(z + 2.25);
+        const yLivWinTop = (z) => yLivGable(z) - 0.72;
+        const yBridgeN = (z) => 17.2 + (21.8 - 17.2) * ((z - 2.56) / (6.30 - 2.56));
+        const rThk = 0.5;
+        const livN_884  = [-8.84, yLivGable(-7.35), -7.35];
+        const livR_884  = [-8.84, 22.2, -2.25];
+        const livS2_884 = [-8.84, yLivGable(2.56), 2.56];
+        const livS3b884 = [-8.84, yBridgeN(3.82), 3.82];
+        const livS3g884 = [-8.84, yLivGable(3.82), 3.82];
+        const livS8_884 = [-8.84, 16.2, 8.35];
+        const livStitchTris = [
+          [livP_C, livN_884, livR_884],
+          [livP_C, livR_884, livP_R],
+          [livP_R, livR_884, livS2_884],
+          [livP_R, livS2_884, livP_M],
+          [livS2_884, livP_M, livS3b884],
+          [livP_M, livS3g884, livS8_884],
+          [livP_M, livS8_884, livP_S]
+        ];
+        const triYAtXZ = (a, b, c, x, z) => {
+          const det = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+          if (Math.abs(det) < 1e-8) return null;
+          const l1 = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / det;
+          const l2 = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / det;
+          const l3 = 1 - l1 - l2;
+          if (l1 < -0.02 || l2 < -0.02 || l3 < -0.02) return null;
+          return l1 * a[1] + l2 * b[1] + l3 * c[1];
+        };
+        const y939Roof = (z) => {
+          let best = Infinity;
+          for (const t of livStitchTris) {
+            const yv = triYAtXZ(t[0], t[1], t[2], -9.39, z);
+            if (yv !== null && yv < best) best = yv;
+          }
+          return isFinite(best) ? best : yLivGable(z);
+        };
+        const y939Ceil = (z) => y939Roof(z) - rThk;
+        const t939 = (-9.39 - livR_884[0]) / (livP_R[0] - livR_884[0]);
+        const zR939 = livR_884[2] + t939 * (livP_R[2] - livR_884[2]);
+        const zBend256 = livS2_884[2] + t939 * (livP_R[2] - livS2_884[2]);
+
         setPart('LIVING-WALL-EAST', 'Living-Dining — East Courtyard Wall');
         addWallWithOpenings(bShingleOld, bIntWall, 'X', -8.84, -7.35, 8.35, 9.0, 16.2, -0.55, [
           { u0: -6.2,  u1: -2.0, v0: 10.6, v1: 16.2, type: 'open' },
@@ -3227,65 +3362,69 @@
           { u0: -1.7,  u1: 1.9,  v0: 10.6, v1: 16.2, type: 'open' },
           { u0: -1.7,  u1: 1.9,  v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-S-LO', label: 'Living-Dining — Courtyard Window South (Lower)' },
           { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
-        ]);
-        const yLivGable = (z) => 22.2 - (6.0 / 10.575) * Math.abs(z + 2.25);
-        const yLivWinTop = (z) => yLivGable(z) - 0.72;
-        const yBridgeN = (z) => 17.2 + (21.8 - 17.2) * ((z - 2.56) / (6.30 - 2.56));
+        ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
+
         setPart('ROOF-LIVING-GABLE', 'Living-Dining — East Gable Wall');
-        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -6.2], [-8.84, yLivGable(-6.2), -6.2], 5.5);
-        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, yLivGable(-6.2), -6.2], [-8.84, yLivGable(-7.35), -7.35], 5.5);
-        addTri(bIntWall,    [-9.39, 16.2, -6.2], [-9.39, 16.2, -7.35], [-9.39, yLivGable(-6.2), -6.2], 7.0);
-        addTri(bIntWall,    [-9.39, 16.2, -7.35], [-9.39, yLivGable(-7.35), -7.35], [-9.39, yLivGable(-6.2), -6.2], 7.0);
+        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -6.2], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5);
+        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, yLivGable(-6.2) - 0.05, -6.2], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5);
+        addTri(bIntWall,    [-9.39, 16.0, -6.24], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
+        addTri(bIntWall,    [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
         // Seal North cavity at z=-7.35 (x=-9.39..-8.84) & tiny corner stitch to rotated KITCHEN-WALL-SOUTH ([-8.756, -7.352] outer / [-8.706, -7.90] inner)
-        addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - 0.50, -7.35], [-9.39, yLivGable(-7.35) - 0.50, -7.35], 7.0, false);
+        addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
         addQuad(bShingleOld, [-8.84, 9.0, -7.35], [-8.755, 9.0, -7.35], [-8.755, 14.8, -7.35], [-8.84, 14.8, -7.35], 5.5, false);
         addQuad(bIntWall,    [-8.84, 9.0, -7.35], [-8.706, 9.0, -7.90], [-8.706, 14.8, -7.90], [-8.84, 14.8, -7.35], 7.0, false);
         addEdge([-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], true);
-        addQuad(bShingleOld, [-8.84, 16.2, -2.0], [-8.84, 16.2, -1.7], [-8.84, yLivGable(-1.7), -1.7], [-8.84, yLivGable(-2.0), -2.0], 5.5, false);
-        addQuad(bIntWall,    [-9.39, 16.2, -1.7], [-9.39, 16.2, -2.0], [-9.39, yLivGable(-2.0), -2.0], [-9.39, yLivGable(-1.7), -1.7], 7.0, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-6.2), -6.2], [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivGable(-2.25), -2.25], [-8.84, yLivGable(-6.2), -6.2], 5.5, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivWinTop(-2.0), -2.0], [-8.84, yLivGable(-2.0), -2.0], [-8.84, yLivGable(-2.25), -2.25], 5.5, false);
-        addQuad(bIntWall,    [-9.39, yLivWinTop(-2.0), -2.0], [-9.39, yLivWinTop(-6.2), -6.2], [-9.39, yLivGable(-6.2), -6.2], [-9.39, yLivGable(-2.0), -2.0], 7.0, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-1.7), -1.7], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9), 1.9], [-8.84, yLivGable(-1.7), -1.7], 5.5, false);
-        addQuad(bIntWall,    [-9.39, yLivWinTop(1.9), 1.9], [-9.39, yLivWinTop(-1.7), -1.7], [-9.39, yLivGable(-1.7), -1.7], [-9.39, yLivGable(1.9), 1.9], 7.0, false);
+        addQuad(bShingleOld, [-8.84, 16.2, -2.0], [-8.84, 16.2, -1.7], [-8.84, yLivGable(-1.7) - 0.05, -1.7], [-8.84, yLivGable(-2.0) - 0.05, -2.0], 5.5, false);
+        addQuad(bIntWall,    [-9.39, 16.0, -1.7], [-9.39, 16.0, -2.0], [-9.39, y939Ceil(-2.0), -2.0], [-9.39, y939Ceil(-1.7), -1.7], 7.0, false);
+        addQuad(bShingleOld, [-8.84, yLivWinTop(-6.2), -6.2], [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5, false);
+        addQuad(bShingleOld, [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivWinTop(-2.0), -2.0], [-8.84, yLivGable(-2.0) - 0.05, -2.0], [-8.84, 22.15, -2.25], 5.5, false);
+        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, Math.min(yLivWinTop(-6.24), y939Ceil(-6.24)), -6.24], [-9.39, y939Ceil(-6.24), -6.24], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
+        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(-2.0), y939Ceil(-2.0)), -2.0], [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(-2.0), -2.0], 7.0, false);
+        addQuad(bShingleOld, [-8.84, yLivWinTop(-1.7), -1.7], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9) - 0.05, 1.9], [-8.84, yLivGable(-1.7) - 0.05, -1.7], 5.5, false);
+        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, Math.min(yLivWinTop(-1.7), y939Ceil(-1.7)), -1.7], [-9.39, y939Ceil(-1.7), -1.7], [-9.39, y939Ceil(zBend256), zBend256], 7.0, false);
+        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
         // Exterior Courtyard & West Bridge gable shingles, plus watertight interior Foyer/Living gable drywall
-        addQuad(bShingleOld, [-8.84, 16.2, 1.9], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56), 2.56], [-8.84, yLivGable(1.9), 1.9], 5.5, false);
-        addQuad(bIntWall,    [-9.39, yLivWinTop(1.9), 1.9], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9), 1.9], [-9.39, yLivGable(1.9), 1.9], 7.0, false);
-        addTri(bShingleOld,  [-8.84, 17.2, 2.56], [-8.84, yBridgeN(3.82), 3.82], [-8.84, yLivGable(2.56), 2.56], 5.5);
-        addTri(bShingleOld,  [-8.84, yBridgeN(3.82), 3.82], [-8.84, 16.2, 8.35], [-8.84, 21.8, 6.30], 5.5);
-        addTri(bShingleOld,  [-8.84, 16.2, 8.35], [-8.84, 17.2, 10.05], [-8.84, 21.8, 6.30], 5.5);
-        addTri(bIntWall,     [-8.83, 16.0, 10.05], [-8.83, 16.0, 2.56], [-8.83, 21.8, 6.30], 7.0);
-        addTri(bIntWall,     [-8.83, 16.0, 2.56], [-8.83, 17.2, 2.56], [-8.83, 21.8, 6.30], 7.0);
-        addTri(bIntWall,     [-8.83, 17.2, 10.05], [-8.83, 16.0, 10.05], [-8.83, 21.8, 6.30], 7.0);
-        addBox(bIntWall,     -9.39, 16.0, 2.56, -8.83, 16.25, 8.35, 7.0, false);
-        addTri(bIntWall,     [-9.39, 16.2, 8.35], [-9.39, 16.2, 2.56], [-9.39, yLivGable(1.9), 1.9], 7.0);
-        addTri(bIntWall,     [-9.39, 16.2, 2.56], [-9.39, yLivGable(2.56), 2.56], [-9.39, yLivGable(1.9), 1.9], 7.0);
-        addTri(bIntWall,     [-9.39, 16.2, 1.9],  [-9.39, 16.2, 2.56], [-9.39, yLivGable(1.9), 1.9], 7.0);
+        addQuad(bShingleOld, [-8.84, 16.2, 1.9], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56) - 0.05, 2.56], [-8.84, yLivGable(1.9) - 0.05, 1.9], 5.5, false);
+        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-8.84, Math.min(yLivWinTop(1.9), yLivGable(1.9) - rThk), 1.9], [-8.84, yLivGable(1.9) - rThk, 1.9], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+        addTri(bShingleOld,  [-8.84, 17.2, 2.56], [-8.84, yBridgeN(3.82) - 0.05, 3.82], [-8.84, yLivGable(2.56) - 0.05, 2.56], 5.5);
+        addTri(bShingleOld,  [-8.84, yBridgeN(3.82) - 0.05, 3.82], [-8.84, 16.2, 8.35], [-8.84, 21.75, 6.30], 5.5);
+        addTri(bShingleOld,  [-8.84, 16.2, 8.35], [-8.84, 17.2, 10.05], [-8.84, 21.75, 6.30], 5.5);
+        addTri(bIntWall,     [-8.83, 16.0, 10.05], [-8.83, 16.0, 2.56], [-8.83, 21.30, 6.30], 7.0);
+        addTri(bIntWall,     [-8.83, 16.0, 2.56], [-8.83, 16.70, 2.56], [-8.83, 21.30, 6.30], 7.0);
+        addTri(bIntWall,     [-8.83, 16.70, 10.05], [-8.83, 16.0, 10.05], [-8.83, 21.30, 6.30], 7.0);
+        addBox(bIntWall,     -9.39, 16.0, 2.56, -8.83, 16.15, 7.10, 7.0, false);
+        addTri(bIntWall,     [-9.39, 16.0, 7.45], [-9.39, 16.0, 3.82], [-9.39, y939Ceil(3.82), 3.82], 7.0);
+        addTri(bIntWall,     [-9.39, 16.0, 3.82], [-9.39, 16.0, 2.56], [-9.39, y939Ceil(2.56), 2.56], 7.0);
+        addTri(bIntWall,     [-9.39, 16.0, 3.82], [-9.39, y939Ceil(2.56), 2.56], [-9.39, y939Ceil(3.82), 3.82], 7.0);
+        addTri(bIntWall,     [-9.39, 16.0, 2.56], [-9.39, y939Ceil(1.9), 1.9], [-9.39, y939Ceil(2.56), 2.56], 7.0);
+        addTri(bIntWall,     [-9.39, 16.0, 1.9],  [-9.39, 16.0, 2.56], [-9.39, y939Ceil(1.9), 1.9], 7.0);
         addEdge([-8.84, 22.2, -2.25], [-8.84, 16.2, 8.35], true);
 
         // Seamless world-space roof/ceiling/overhang stitch from ROOF-LIVING (lx=-8.0) to orthogonal LIVING-WALL-EAST (-8.84 / -9.39)
-        const rThk = 0.5;
         const livC_C = [livP_C[0], livP_C[1] - rThk, livP_C[2]];
         const livC_R = [livP_R[0], livP_R[1] - rThk, livP_R[2]];
         const livC_M = [livP_M[0], livP_M[1] - rThk, livP_M[2]];
         const livC_S = [livP_S[0], livP_S[1] - rThk, livP_S[2]];
         setPart('ROOF-LIVING-N', 'Living-Dining — Main Gable Roof (North Slope)', { isRoof: true });
-        addQuad(bRoof,    livP_C, [-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], livP_R, 6.0, true);
-        addQuad(bRoof,    [-8.84, yLivGable(-6.6), -6.6], [-8.04, yLivGable(-6.6), -6.6], [-8.04, 22.2, -2.25], [-8.84, 22.2, -2.25], 6.0, true);
+        addQuad(bRoof,    livP_C, livN_884, livR_884, livP_R, 6.0, true);
+        addQuad(bRoof,    [-8.84, yLivGable(-6.6), -6.6], [-8.04, yLivGable(-6.6), -6.6], [-8.04, 22.2, -2.25], livR_884, 6.0, true);
         addQuad(bSoffit,  [-8.04, yLivGable(-6.6) - rThk, -6.6], [-8.84, yLivGable(-6.6) - rThk, -6.6], [-8.84, 22.2 - rThk, -2.25], [-8.04, 22.2 - rThk, -2.25], 6.0, false);
         addQuad(bTrim,    [-8.04, yLivGable(-6.6) - rThk, -6.6], [-8.04, yLivGable(-6.6), -6.6], [-8.04, 22.2, -2.25], [-8.04, 22.2 - rThk, -2.25], 4.0, true);
-        addQuad(bCeiling, livC_C, [-9.39, yLivGable(-7.35) - rThk, -7.35], [-9.39, 22.2 - rThk, -2.25], livC_R, 6.0, false);
+        addQuad(bCeiling, livC_C, [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(zR939), zR939], livC_R, 6.0, false);
         setPart('ROOF-LIVING-S', 'Living-Dining — Main Gable Roof (South Slope)', { isRoof: true });
-        addQuad(bRoof,    livP_R, [-8.04, 22.2, -2.25], [-8.04, yLivGable(2.56), 2.56], [-8.84, yLivGable(2.56), 2.56], 6.0, true);
-        addTri(bRoof,     livP_R, livP_M, [-8.84, yLivGable(2.56), 2.56], 6.0);
-        addTri(bRoof,     [-8.84, yLivGable(2.56), 2.56], livP_M, [-8.84, yBridgeN(3.82), 3.82], 6.0);
-        addTri(bRoof,     [-8.84, yLivGable(2.56), 2.56], [-8.84, yBridgeN(3.82), 3.82], [-8.04, yLivGable(2.56), 2.56], 6.0);
+        addQuad(bRoof,    livR_884, [-8.04, 22.2, -2.25], [-8.04, yLivGable(2.56), 2.56], livS2_884, 6.0, true);
+        addTri(bRoof,     livP_R, livR_884, livS2_884, 6.0);
+        addTri(bRoof,     livP_R, livS2_884, livP_M, 6.0);
+        addTri(bRoof,     livS2_884, livP_M, livS3b884, 6.0);
+        addTri(bRoof,     livS2_884, livS3b884, [-8.04, yLivGable(2.56), 2.56], 6.0);
         addQuad(bSoffit,  [-8.04, 22.2 - rThk, -2.25], [-8.84, 22.2 - rThk, -2.25], [-8.84, yLivGable(2.56) - rThk, 2.56], [-8.04, yLivGable(2.56) - rThk, 2.56], 6.0, false);
         addQuad(bTrim,    [-8.04, 22.2 - rThk, -2.25], [-8.04, 22.2, -2.25], [-8.04, yLivGable(2.56), 2.56], [-8.04, yLivGable(2.56) - rThk, 2.56], 4.0, true);
         addQuad(bTrim,    [-8.04, yLivGable(2.56) - rThk, 2.56], [-8.04, yLivGable(2.56), 2.56], [-8.84, yBridgeN(3.82), 3.82], [-8.84, yBridgeN(3.82) - rThk, 3.82], 4.0, true);
-        addQuad(bRoof,    livP_M, [-8.84, yLivGable(3.82), 3.82], [-8.84, 16.2, 8.35], livP_S, 6.0, true);
-        addQuad(bCeiling, livC_R, [-9.39, 22.2 - rThk, -2.25], [-9.39, yLivGable(3.82) - rThk, 3.82], livC_M, 6.0, false);
-        addQuad(bCeiling, livC_M, [-9.39, yLivGable(3.82) - rThk, 3.82], [-9.39, 16.2 - rThk, 8.35], livC_S, 6.0, false);
+        addQuad(bRoof,    livP_M, livS3g884, livS8_884, livP_S, 6.0, true);
+        addTri(bCeiling, livC_R, [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(zBend256), zBend256], 6.0);
+        addTri(bCeiling, livC_R, [-9.39, y939Ceil(zBend256), zBend256], livC_M, 6.0);
+        addTri(bCeiling, livC_M, [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(3.82), 3.82], 6.0);
+        addQuad(bCeiling, livC_M, [-9.39, y939Ceil(3.82), 3.82], [-9.39, y939Ceil(8.35), 8.35], livC_S, 6.0, false);
         function addCathedralWindowX(u0, u1, v0, code, label) {
           setPart(code, label);
           const ft = 0.22;
@@ -3500,19 +3639,19 @@
         setPart('GUEST-FLOOR', 'Guest House — Interior Floor (425 SF)');
         addBox(bIntFloor, ghX0 + 0.5, ghY0 - 0.1, ghZ0 + 0.5, ghX1 - 0.5, ghY0 + 0.05, ghZ1 - 0.5, 5.0, false);
         setPart('GUEST-WALL-N', 'Guest House — North Wall');
-        addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ0, ghX0, ghX1, ghY0, ghTop, 0.5, []);
+        addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ0, ghX0, ghX1, ghY0, ghTop, 0.5, [], ghTop - 0.45, [], null, [ghX0 + 0.5, ghX1 - 0.5]);
         setPart('GUEST-WALL-S', 'Guest House — South Wall');
         addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ1, ghX0, ghX1, ghY0, ghTop, -0.5, [
           { u0: ghX0 + 4.5, u1: ghX0 + 12.5, v0: ghY0 + 2.2, v1: ghY0 + 6.0, type: 'window', mullionV: true, code: 'GUEST-WIN-S', label: 'Guest House — South Window' }
-        ]);
+        ], ghTop - 0.45, [], null, [ghX0 + 0.5, ghX1 - 0.5]);
         setPart('GUEST-WALL-W', 'Guest House — West Wall');
         addWallWithOpenings(bShingleExt, bIntWall, 'X', ghX0, ghZ0, ghZ1, ghY0, ghTop, 0.5, [
           { u0: 3.30, u1: 5.70, v0: ghY0, v1: ghY0 + 6.8, type: 'door', doorStyle: 'dark_panel', code: 'GUEST-DOOR-W', label: 'Guest House — West Dark Paneled Entry Door' },
           { u0: 6.10, u1: 8.55, v0: ghY0 + 2.2, v1: ghY0 + 6.0, type: 'window', mullionV: true, code: 'GUEST-WIN-W', label: 'Guest House — West Window' }
-        ]);
+        ], ghTop - 0.45, [], null, [ghZ0 + 0.5, ghZ1 - 0.5]);
         addBox(bMetal, ghX0 - 0.22, ghY0 + 5.2, 5.75, ghX0, ghY0 + 6.0, 6.05, 2, true); // West porch sconce
         addTri(bShingleExt, [ghX0, ghTop, cpZ1], [ghX0, ghTop, cpZ0], [ghX0, ghPeak, cpZm], 5.5);
-        addTri(bIntWall,    [ghX0 + 0.5, ghTop - 0.15, cpZ0], [ghX0 + 0.5, ghTop - 0.15, cpZ1], [ghX0 + 0.5, ghPeak - 0.50, cpZm], 7.0);
+        addTri(bIntWall,    [ghX0 + 0.5, ghTop - 0.45, cpZ0], [ghX0 + 0.5, ghTop - 0.45, cpZ1], [ghX0 + 0.5, ghPeak - 0.50, cpZm], 7.0);
         addEdge([ghX0, ghTop, cpZ0], [ghX0, ghPeak, cpZm], true);
         addEdge([ghX0, ghTop, cpZ1], [ghX0, ghPeak, cpZm], true);
         setPart('GUEST-WALL-E', 'Guest House — East Wall (2 North + 3 South Grouped Windows)');
@@ -3524,7 +3663,7 @@
           { u0: 1.6,   u1: 3.7,  v0: ghY0 + 3.9, v1: ghY0 + 6.5, type: 'window', mullionV: true, code: 'GUEST-WIN-E-3', label: 'Guest House — East Window 3 (South Trio)' },
           { u0: 4.0,   u1: 6.1,  v0: ghY0 + 3.9, v1: ghY0 + 6.5, type: 'window', mullionV: true, code: 'GUEST-WIN-E-4', label: 'Guest House — East Window 4 (South Trio)' },
           { u0: 6.4,   u1: 8.5,  v0: ghY0 + 3.9, v1: ghY0 + 6.5, type: 'window', mullionV: true, code: 'GUEST-WIN-E-5', label: 'Guest House — East Window 5 (South Trio)' }
-        ]);
+        ], ghTop - 0.45, [], null, [ghZ0 + 0.5, ghZ1 - 0.5]);
         setPart('GUEST-ADDRESS-PLAQUE', 'Guest House — 115 Pepper Ave Oval Address Plaque');
         addBox(bBlack,     ghX1,        ghY0 + 5.30, -14.80, ghX1 + 0.08, ghY0 + 6.20, -13.10, 2, true);
         addBox(bWhiteDoor, ghX1 + 0.06, ghY0 + 5.40, -14.66, ghX1 + 0.12, ghY0 + 6.10, -13.24, 2, false);
@@ -3557,13 +3696,13 @@
           // Guest House L-Shaped Roof: E-W North wing (x=63..80.7, z=-16.7..3.78) + N-S South wing (x=62.3..80.7, z=-6.5..9.7)
           setPart('LOT-GUEST-ROOF-GABLE-E', 'Guest House — East Facing Gable Wall (North Wing)');
           addTri(bShingleExt, [ghX1, ghTop, ghZ0], [ghX1, ghTop, cpZ1], [ghX1, yPeak, cpZm], 5.5);
-          addTri(bIntWall,    [ghX1 - 0.5, ghTop - 0.15, cpZ1], [ghX1 - 0.5, ghTop - 0.15, ghZ0], [ghX1 - 0.5, yPeak - thk - 0.05, cpZm], 7.0);
+          addTri(bIntWall,    [ghX1 - 0.5, ghTop - thk, cpZ1], [ghX1 - 0.5, ghTop - thk, ghZ0], [ghX1 - 0.5, yPeak - thk - 0.05, cpZm], 7.0);
           addEdge([ghX1, ghTop, ghZ0], [ghX1, yPeak, cpZm], true);
           addEdge([ghX1, ghTop, cpZ1], [ghX1, yPeak, cpZm], true);
 
           setPart('LOT-GUEST-ROOF-GABLE-S', 'Guest House — South Gable Wall');
           addTri(bShingleExt, [ghX1, ghTop, ghZ1], [ghX0, ghTop, ghZ1], [ghXm, yPeak, ghZ1], 5.5);
-          addTri(bIntWall,    [ghX0, ghTop - 0.15, ghZ1 - 0.5], [ghX1, ghTop - 0.15, ghZ1 - 0.5], [ghXm, yPeak - thk - 0.05, ghZ1 - 0.5], 7.0);
+          addTri(bIntWall,    [ghX0 + 0.5, ghTop - thk, ghZ1 - 0.5], [ghX1 - 0.5, ghTop - thk, ghZ1 - 0.5], [ghXm, yPeak - thk - 0.05, ghZ1 - 0.5], 7.0);
           addEdge([ghX0, ghTop, ghZ1], [ghXm, yPeak, ghZ1], true);
           addEdge([ghX1, ghTop, ghZ1], [ghXm, yPeak, ghZ1], true);
 
@@ -4390,6 +4529,7 @@
       const CHANGE_SHEET_ID = '1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE';
       const CHANGE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${CHANGE_SHEET_ID}/edit`;
       const LIVE_APP_BASE_URL = 'https://raulsananes.github.io/115pepper/';
+      const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwpG7EyqX1RsPT3HBziNJ6-De4pGm2zWHSvnBnWSK5M1O9R10MUej6PIMvIvPb4771h/exec';
       const AUTH_STORAGE_KEY = 'pepper_auth_v1';
       const QUEUE_STORAGE_KEY = 'pepper_changelog_queue_v1';
       const CACHE_STORAGE_KEY = 'pepper_sheet_cache_v1';
@@ -5220,6 +5360,7 @@
         const val = (webhookUrlInput.value || '').trim();
         if (!val) {
           localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+          try { localStorage.setItem('pepper_webhook_cleared_v1', '1'); } catch (ex) {}
           webhookStatusEl.textContent = 'Webhook cleared (using local offline queue only).';
           refreshBadgesAndPins();
           return;
@@ -5228,6 +5369,7 @@
           webhookStatusEl.textContent = 'URL should start with https://script.google.com/macros/s/.../exec';
           return;
         }
+        try { localStorage.removeItem('pepper_webhook_cleared_v1'); } catch (ex) {}
         localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
         webhookStatusEl.textContent = 'Testing connection to Google Sheet...';
         try {
@@ -5273,7 +5415,7 @@
         if (hudRoleBtn) {
           hudRoleBtn.classList.toggle('hidden', !ed);
           if (ed) {
-            hudRoleBtn.textContent = `${currentAuth.name} (Editor)`;
+            hudRoleBtn.innerHTML = `${currentAuth.name}<span class="hidden sm:inline"> (Editor)</span>`;
             hudRoleBtn.title = 'Open Editor Change Log';
             hudRoleBtn.style.borderColor = 'rgba(16,185,129,0.5)';
           }
@@ -6590,6 +6732,11 @@
 
       // Default to code-free Guest mode with restrictions unless a valid Raul/Jess Editor session is persisted
       (function restoreAuthOnBoot() {
+        try {
+          if (window.location.protocol === 'https:' && localStorage.getItem(WEBHOOK_STORAGE_KEY) === null && !localStorage.getItem('pepper_webhook_cleared_v1')) {
+            localStorage.setItem(WEBHOOK_STORAGE_KEY, DEFAULT_WEBHOOK_URL);
+          }
+        } catch (ex) {}
         const urlP = new URLSearchParams(window.location.search);
         const rawWebhook = urlP.get('webhook') || '';
         if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(rawWebhook)) {
