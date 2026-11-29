@@ -2674,7 +2674,7 @@
       setPart('WEST-FLOOR', 'West Wing — Main Living/Kitchen/Den Floor');
       {
         const angW = (5.15 * Math.PI) / 180, caW = Math.cos(angW), saW = Math.sin(angW);
-        const lxAtWx884 = (lz) => -2.42 + ((-8.84 - (-2.42)) + (lz - 0.89) * saW) / caW;
+        const lxAtWx884 = (lz) => (-8.84 + 2.42 + lz * saW) / caW;
         const x1N = lxAtWx884(-12.8), x1S = lxAtWx884(7.6);
         addQuad(bIntFloor, [-37.17, 9.0, -12.8], [-37.17, 9.0, 7.6], [x1S, 9.0, 7.6], [x1N, 9.0, -12.8], 5.0, false);
         addQuad(bIntFloor, [-37.17, 8.4, -12.8], [x1N, 8.4, -12.8], [x1S, 8.4, 7.6], [-37.17, 8.4, 7.6], 5.0, false);
