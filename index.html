@@ -297,7 +297,7 @@
         <div class="w95-sep"></div>
         <div class="w95-item" data-action="permit-table">Permit Options Table...</div>
 
-        <!-- Editor-only Feedback & Google Sheet Change Log Tools (hidden for Visitors) -->
+        <!-- Editor-only Feedback & Google Sheet Change Log Tools (hidden for Guests) -->
         <div id="w95-editor-section" class="hidden">
           <div class="w95-sep"></div>
           <div class="w95-item w95-parent">
@@ -316,7 +316,7 @@
         </div>
 
         <div class="w95-sep"></div>
-        <div class="w95-item" data-action="switch-user"><span id="w95-switch-label">Switch Code / Lock...</span></div>
+        <div class="w95-item" data-action="editor-access"><span id="w95-switch-label">Editor Access (Raul / Jess)...</span></div>
       </div>
     </div>
 
@@ -531,20 +531,26 @@
       </div>
     </div>
 
-    <!-- Passcode Access Gate Modal (Blocks Interaction Until Editor or Visitor Code Entered) -->
-    <div id="auth-modal" class="fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto">
+    <!-- Editor Access Modal (Hidden by default; opened from Menu -> Editor Access for Raul & Jess) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-[90] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto">
       <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4">
-        <div class="space-y-1">
-          <div class="text-base font-bold text-[var(--foreground)] tracking-tight">115 Pepper Ave — 3D Model</div>
-          <p class="text-xs text-[var(--muted-foreground)]">Enter your 6-digit access code to view the property model.</p>
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="text-base font-bold text-[var(--foreground)] tracking-tight">Editor Access — Raul / Jess</div>
+            <p id="auth-subtitle" class="text-xs text-[var(--muted-foreground)]">Enter your 6-digit editor code to enable change notes, 3D pins, and Google Sheet sync.</p>
+          </div>
+          <button id="auth-close-btn" type="button" title="Close" class="px-2 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs hover:opacity-85 shrink-0">✕</button>
         </div>
         <form id="auth-form" class="space-y-3" autocomplete="off">
           <div class="relative flex items-center">
             <input id="auth-code-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" class="w-full rounded-xl bg-[var(--background)] border border-[var(--border)] px-3.5 py-2.5 pr-16 text-base tracking-[0.3em] font-mono text-center text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] select-text" />
             <button id="auth-eye-btn" type="button" class="absolute right-2.5 text-[11px] px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Show</button>
           </div>
-          <div id="auth-error" class="hidden text-xs text-rose-400 font-medium text-center">Invalid access code. Please try again.</div>
-          <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition">Unlock</button>
+          <div id="auth-error" class="hidden text-xs text-rose-400 font-medium text-center">Invalid editor code. Please try again.</div>
+          <div class="flex flex-col gap-2">
+            <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition">Unlock Editor</button>
+            <button id="auth-guest-btn" type="button" class="hidden w-full py-2 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-medium hover:opacity-85 transition">Exit Editor &amp; Return to Guest Mode</button>
+          </div>
         </form>
       </div>
     </div>
@@ -4379,7 +4385,7 @@
       }
 
       // =========================================================================
-      // 7C. ACCESS ROLES (RAUL / JESS / VISITOR), CHANGE NOTES & GOOGLE SHEET SYNC
+      // 7C. ACCESS ROLES (GUEST DEFAULT / RAUL & JESS EDITORS), NOTES & SHEET SYNC
       // =========================================================================
       const CHANGE_SHEET_ID = '1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE';
       const CHANGE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${CHANGE_SHEET_ID}/edit`;
@@ -4392,8 +4398,7 @@
 
       const ROLE_HASHES = {
         '8540ef429a47de3733d2005bf0a703bc771a48838070724b8af9695cc614d3b3': { role: 'editor', name: 'Raul' },
-        '3e1c7acc5b2822f499fd36933f93d05c6f8fdec7f110394c151aa7cda1263b93': { role: 'editor', name: 'Jess' },
-        '3fd29d6a3624599d0ebd6f904b2704d60a8afc75fa83760a6067c9ff0583c778': { role: 'visitor', name: 'Visitor' }
+        '3e1c7acc5b2822f499fd36933f93d05c6f8fdec7f110394c151aa7cda1263b93': { role: 'editor', name: 'Jess' }
       };
 
       function sha256Hex(str) {
@@ -4511,7 +4516,8 @@
         "}"
       ].join("\n");
 
-      let currentAuth = null; // { role: 'editor'|'visitor', name: 'Raul'|'Jess'|'Visitor', code?: string }
+      let currentAuth = { role: 'guest', name: 'Guest', code: '' }; // { role: 'editor'|'guest', name: 'Raul'|'Jess'|'Guest', code?: string }
+      let pendingWebhookParam = '';
       const isEditor = () => !!(currentAuth && currentAuth.role === 'editor');
       let showChangePins = localStorage.getItem(PINS_PREF_KEY) !== '0';
 
@@ -4526,6 +4532,10 @@
       const authCodeInput = document.getElementById('auth-code-input');
       const authEyeBtn = document.getElementById('auth-eye-btn');
       const authErrorEl = document.getElementById('auth-error');
+      const authSubtitleEl = document.getElementById('auth-subtitle');
+      const authSubmitBtn = document.getElementById('auth-submit-btn');
+      const authCloseBtn = document.getElementById('auth-close-btn');
+      const authGuestBtn = document.getElementById('auth-guest-btn');
 
       const pickNoteSection = document.getElementById('pick-note-section');
       const pickNoteInput = document.getElementById('pick-note-input');
@@ -5246,14 +5256,11 @@
         hudRoleBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           if (isEditor()) openChangelogModal('list');
-          else openAuthModal();
         });
       }
 
       function applyAuthUI() {
-        const unlocked = !!currentAuth;
         const ed = isEditor();
-        if (authModal) authModal.classList.toggle('hidden', unlocked);
         if (w95EditorSection) w95EditorSection.classList.toggle('hidden', !ed);
         if (!ed) {
           selectedPart = null;
@@ -5264,51 +5271,74 @@
           pickNoteSection.classList.remove('hidden');
         }
         if (hudRoleBtn) {
-          hudRoleBtn.classList.toggle('hidden', !unlocked);
-          if (unlocked) {
-            hudRoleBtn.textContent = ed ? `${currentAuth.name} (Editor)` : 'Visitor';
-            hudRoleBtn.title = ed ? 'Open Editor Change Log' : 'Visitor Mode · Click to Switch Access Code';
-            hudRoleBtn.style.borderColor = ed ? 'rgba(16,185,129,0.5)' : 'rgba(255,255,255,0.2)';
+          hudRoleBtn.classList.toggle('hidden', !ed);
+          if (ed) {
+            hudRoleBtn.textContent = `${currentAuth.name} (Editor)`;
+            hudRoleBtn.title = 'Open Editor Change Log';
+            hudRoleBtn.style.borderColor = 'rgba(16,185,129,0.5)';
           }
         }
         if (w95SwitchLabel) {
-          w95SwitchLabel.textContent = unlocked ? `Account: ${currentAuth.name} (${ed ? 'Editor' : 'Visitor'}) · Switch Code...` : 'Switch Code / Lock...';
+          w95SwitchLabel.textContent = ed ? `Editor: ${currentAuth.name} · Switch / Lock...` : 'Editor Access (Raul / Jess)...';
         }
         refreshBadgesAndPins();
       }
 
-      function openAuthModal() {
-        authErrorEl.classList.add('hidden');
-        authCodeInput.value = '';
-        authModal.classList.remove('hidden');
-        setTimeout(() => authCodeInput.focus(), 50);
+      function closeAuthModal() {
+        if (!authModal) return;
+        authModal.classList.add('hidden');
+        if (authErrorEl) authErrorEl.classList.add('hidden');
+        if (authCodeInput) authCodeInput.value = '';
       }
 
-      function activateSessionFromCode(rawCode) {
+      function openAuthModal() {
+        const ed = isEditor();
+        if (authErrorEl) authErrorEl.classList.add('hidden');
+        if (authCodeInput) authCodeInput.value = '';
+        if (authSubtitleEl) {
+          authSubtitleEl.textContent = ed
+            ? `Signed in as ${currentAuth.name} (Editor). Enter another editor code to switch, or return to Guest mode.`
+            : 'Enter Raul or Jess\'s 6-digit editor code to enable change notes, 3D pins, and Google Sheet sync.';
+        }
+        if (authSubmitBtn) authSubmitBtn.textContent = ed ? 'Switch Editor' : 'Unlock Editor';
+        if (authGuestBtn) authGuestBtn.classList.toggle('hidden', !ed);
+        if (authModal) authModal.classList.remove('hidden');
+        setTimeout(() => { if (authCodeInput) authCodeInput.focus(); }, 50);
+      }
+
+      function lockToGuest() {
+        try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (ex) {}
+        currentAuth = { role: 'guest', name: 'Guest', code: '' };
+        applyAuthUI();
+        closeAuthModal();
+      }
+
+      function activateSessionFromCode(rawCode, fromBoot = false) {
         const clean = String(rawCode || '').trim();
         const digest = sha256Hex('115pepper-v1:' + clean);
         const roleInfo = ROLE_HASHES[digest];
-        if (!roleInfo) return false;
+        if (!roleInfo || roleInfo.role !== 'editor') return false;
         currentAuth = {
-          role: roleInfo.role,
+          role: 'editor',
           name: roleInfo.name,
-          code: roleInfo.role === 'editor' ? clean : ''
+          code: clean
         };
-        writeJsonStorage(AUTH_STORAGE_KEY, { role: roleInfo.role, name: roleInfo.name, code: clean });
+        writeJsonStorage(AUTH_STORAGE_KEY, { role: 'editor', name: roleInfo.name, code: clean });
         applyAuthUI();
-        // Process deferred deep link & editor webhook param ONLY after valid unlock
+        closeAuthModal();
+        // Process editor webhook param ONLY after valid editor sign-in
         const urlP = new URLSearchParams(window.location.search);
-        if (isEditor() && urlP.has('webhook')) {
-          const w = urlP.get('webhook') || '';
-          if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(w)) {
-            localStorage.setItem(WEBHOOK_STORAGE_KEY, w);
-          }
+        const w = pendingWebhookParam || urlP.get('webhook') || '';
+        if (w && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(w)) {
+          localStorage.setItem(WEBHOOK_STORAGE_KEY, w);
+        }
+        pendingWebhookParam = '';
+        if (urlP.has('webhook')) {
           urlP.delete('webhook');
           const cleanQs = urlP.toString();
           try { history.replaceState(null, '', window.location.pathname + (cleanQs ? '?' + cleanQs : '') + window.location.hash); } catch (ex) {}
         }
-        applyViewFromUrlOrString(window.location.search);
-        if (isEditor() && getWebhookUrl()) {
+        if (getWebhookUrl()) {
           syncLocalQueueToSheet().then(() => refreshFromSheet(true));
         }
         return true;
@@ -5321,10 +5351,13 @@
           authEyeBtn.textContent = isPwd ? 'Hide' : 'Show';
         });
       }
+      if (authCloseBtn) authCloseBtn.addEventListener('click', closeAuthModal);
+      if (authGuestBtn) authGuestBtn.addEventListener('click', lockToGuest);
+      if (authModal) authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
       if (authForm) {
         authForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          const ok = activateSessionFromCode(authCodeInput.value);
+          const ok = activateSessionFromCode(authCodeInput.value, false);
           authCodeInput.value = '';
           if (!ok) {
             authErrorEl.classList.remove('hidden');
@@ -5419,7 +5452,7 @@
       }
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (!currentAuth) return;
+        if (authModal && !authModal.classList.contains('hidden')) return;
         anim = null;
         canvas.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -5604,7 +5637,7 @@
       }, { passive: false });
 
       window.addEventListener('keydown', (e) => {
-        if (!currentAuth) return;
+        if (authModal && !authModal.classList.contains('hidden')) return;
         if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
         keysDown.add(e.code);
       });
@@ -5772,10 +5805,7 @@
             if (isEditor()) window.open(CHANGE_SHEET_URL, '_blank', 'noopener');
           } else if (action === 'open-sync-settings') {
             if (isEditor()) openChangelogModal('setup');
-          } else if (action === 'switch-user') {
-            try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (ex) {}
-            currentAuth = null;
-            applyAuthUI();
+          } else if (action === 'editor-access' || action === 'switch-user') {
             openAuthModal();
           } else if (action === 'reload') {
             window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
@@ -6550,18 +6580,35 @@
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (!plansModal.classList.contains('hidden')) plansModal.classList.add('hidden');
+          if (authModal && !authModal.classList.contains('hidden')) closeAuthModal();
+          else if (!plansModal.classList.contains('hidden')) plansModal.classList.add('hidden');
           else if (!changelogModal.classList.contains('hidden')) changelogModal.classList.add('hidden');
           else if (!permitModal.classList.contains('hidden')) permitModal.classList.add('hidden');
           else if (!pickToast.classList.contains('hidden')) { selectedPart = null; pickToast.classList.add('hidden'); }
         }
       });
 
-      // Restore valid persisted session after all UI toggles & deep-link handlers are initialized
+      // Default to code-free Guest mode with restrictions unless a valid Raul/Jess Editor session is persisted
       (function restoreAuthOnBoot() {
+        const urlP = new URLSearchParams(window.location.search);
+        const rawWebhook = urlP.get('webhook') || '';
+        if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(rawWebhook)) {
+          pendingWebhookParam = rawWebhook;
+        }
         const saved = readJsonStorage(AUTH_STORAGE_KEY, null);
-        if (saved && saved.code && activateSessionFromCode(saved.code)) return;
-        applyAuthUI();
+        let editorRestored = false;
+        if (saved && saved.code) {
+          editorRestored = activateSessionFromCode(saved.code, true);
+          if (!editorRestored) {
+            try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (ex) {}
+          }
+        }
+        if (!editorRestored) {
+          currentAuth = { role: 'guest', name: 'Guest', code: '' };
+          applyAuthUI();
+          if (pendingWebhookParam) openAuthModal();
+        }
+        applyViewFromUrlOrString(window.location.search);
       })();
     })();
   </script>
