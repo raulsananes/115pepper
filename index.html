@@ -969,11 +969,11 @@
       const bDeck       = createBatch('deck',    [0.95, 0.90, 0.85], texDeck);
       const bStone      = createBatch('stone',   [0.78, 0.79, 0.80], texRoof);
       const bConcrete   = createBatch('concrete',[0.64, 0.66, 0.68], null);
-      const bTrim       = createBatch('trim',    [0.56, 0.34, 0.19], null);
+      const bTrim       = createBatch('trim',    [0.64, 0.42, 0.25], null, { minLight: 0.45 });
       const bBlack      = createBatch('black',   [0.08, 0.09, 0.10], null);
       const bBorder     = createBatch('border',  [0.08, 0.09, 0.10], null);
       const bChimney    = createBatch('chimney', [0.70, 0.63, 0.56], texShingle);
-      const bDoor       = createBatch('door',    [0.96, 0.88, 0.80], texDoor);
+      const bDoor       = createBatch('door',    [0.76, 0.56, 0.38], texDoor, { minLight: 0.65 });
       const bWhiteDoor  = createBatch('whiteDoor', [0.99, 0.99, 0.99], null, { minLight: 0.82 });
       const bHandle     = createBatch('handle',  [0.88, 0.90, 0.92], null);
       const bIntWall    = createBatch('intWall', [0.99, 0.99, 0.99], texPlaster, { minLight: 0.78 });
@@ -1334,7 +1334,7 @@
             }
           } else if (h.type === 'door') {
             const isDark = h.doorStyle === 'dark_panel';
-            const frameBatch = isDark ? bBlack : bTrim;
+            const frameBatch = isDark ? bBlack : bDoor;
             if (axis === 'Z') {
               beginDoorObject(h.code, h.u1, mid, -85, 0);
               const st = 0.52, botR = 1.15, topR = 0.52;
@@ -1374,20 +1374,20 @@
             const isSecondLeaf = /-(S|E)$/i.test(h.code || '');
             if (axis === 'Z') {
               beginDoorObject(h.code, isSecondLeaf ? h.u1 : h.u0, mid, isSecondLeaf ? -85 : 85, 0);
-              addBox(bTrim, h.u0, h.v0, z0 - 0.04, h.u0 + st, h.v1, z1 + 0.04, 4.5, true);
-              addBox(bTrim, h.u1 - st, h.v0, z0 - 0.04, h.u1, h.v1, z1 + 0.04, 4.5, true);
-              addBox(bTrim, h.u0 + st, h.v0, z0 - 0.04, h.u1 - st, h.v0 + botR, z1 + 0.04, 4.5, true);
-              addBox(bTrim, h.u0 + st, h.v1 - topR, z0 - 0.04, h.u1 - st, h.v1, z1 + 0.04, 4.5, true);
+              addBox(bDoor, h.u0, h.v0, z0 - 0.04, h.u0 + st, h.v1, z1 + 0.04, 4.5, true);
+              addBox(bDoor, h.u1 - st, h.v0, z0 - 0.04, h.u1, h.v1, z1 + 0.04, 4.5, true);
+              addBox(bDoor, h.u0 + st, h.v0, z0 - 0.04, h.u1 - st, h.v0 + botR, z1 + 0.04, 4.5, true);
+              addBox(bDoor, h.u0 + st, h.v1 - topR, z0 - 0.04, h.u1 - st, h.v1, z1 + 0.04, 4.5, true);
               addQuad(bGlass, [h.u0 + st, h.v0 + botR, mid], [h.u1 - st, h.v0 + botR, mid], [h.u1 - st, h.v1 - topR, mid], [h.u0 + st, h.v1 - topR, mid], 4, false);
               addQuad(bGlass, [h.u1 - st, h.v0 + botR, mid], [h.u0 + st, h.v0 + botR, mid], [h.u0 + st, h.v1 - topR, mid], [h.u1 - st, h.v1 - topR, mid], 4, false);
               endDoorObject();
             } else {
               const outSign = thick > 0 ? -1 : 1;
               beginDoorObject(h.code, mid, isSecondLeaf ? h.u1 : h.u0, (isSecondLeaf ? 85 : -85) * outSign, 0);
-              addBox(bTrim, z0 - 0.04, h.v0, h.u0, z1 + 0.04, h.v1, h.u0 + st, 4.5, true);
-              addBox(bTrim, z0 - 0.04, h.v0, h.u1 - st, z1 + 0.04, h.v1, h.u1, 4.5, true);
-              addBox(bTrim, z0 - 0.04, h.v0, h.u0 + st, z1 + 0.04, h.v0 + botR, h.u1 - st, 4.5, true);
-              addBox(bTrim, z0 - 0.04, h.v1 - topR, h.u0 + st, z1 + 0.04, h.v1, h.u1 - st, 4.5, true);
+              addBox(bDoor, z0 - 0.04, h.v0, h.u0, z1 + 0.04, h.v1, h.u0 + st, 4.5, true);
+              addBox(bDoor, z0 - 0.04, h.v0, h.u1 - st, z1 + 0.04, h.v1, h.u1, 4.5, true);
+              addBox(bDoor, z0 - 0.04, h.v0, h.u0 + st, z1 + 0.04, h.v0 + botR, h.u1 - st, 4.5, true);
+              addBox(bDoor, z0 - 0.04, h.v1 - topR, h.u0 + st, z1 + 0.04, h.v1, h.u1 - st, 4.5, true);
               addQuad(bGlass, [mid, h.v0 + botR, h.u0 + st], [mid, h.v0 + botR, h.u1 - st], [mid, h.v1 - topR, h.u1 - st], [mid, h.v1 - topR, h.u0 + st], 4, false);
               addQuad(bGlass, [mid, h.v0 + botR, h.u1 - st], [mid, h.v0 + botR, h.u0 + st], [mid, h.v1 - topR, h.u0 + st], [mid, h.v1 - topR, h.u1 - st], 4, false);
               endDoorObject();
@@ -1462,12 +1462,12 @@
         const thick = 0.5;
         if (roofCode) setPart(roofCode + '-GABLE-N', (roofLabel || roofCode) + ' — North Gable Wall');
         addTri(wallBatch, [x0, yEave, z0], [x1, yEave, z0], [xm, yPeak, z0], 5.5);
-        addTri(bIntWall,  [x1 - 0.5, yEave - thick, z0 + 0.5], [x0 + 0.5, yEave - thick, z0 + 0.5], [xm, yPeak - thick, z0 + 0.5], 7.0);
+        addTri(bIntWall,  [x1, yEave - thick, z0 + 0.5], [x0, yEave - thick, z0 + 0.5], [xm, yPeak - thick, z0 + 0.5], 7.0);
         addEdge([x0, yEave, z0], [xm, yPeak, z0], true);
         addEdge([x1, yEave, z0], [xm, yPeak, z0], true);
         if (roofCode) setPart(roofCode + '-GABLE-S', (roofLabel || roofCode) + ' — South Gable Wall');
         addTri(wallBatch, [x1, yEave, z1], [x0, yEave, z1], [xm, yPeak, z1], 5.5);
-        addTri(bIntWall,  [x0 + 0.5, yEave - thick, z1 - 0.5], [x1 - 0.5, yEave - thick, z1 - 0.5], [xm, yPeak - thick, z1 - 0.5], 7.0);
+        addTri(bIntWall,  [x0, yEave - thick, z1 - 0.5], [x1, yEave - thick, z1 - 0.5], [xm, yPeak - thick, z1 - 0.5], 7.0);
         addEdge([x0, yEave, z1], [xm, yPeak, z1], true);
         addEdge([x1, yEave, z1], [xm, yPeak, z1], true);
 
@@ -1491,10 +1491,10 @@
             addQuad(bTrim,   [ox0, yOver - thick, wZEnd], [x0, yEave - thick, wZEnd], [x0, yEave, wZEnd], [ox0, yOver, wZEnd], 4.0, true);
           }
         }
-        // Interior white ceiling tucked cleanly inside exterior wall planes (x0+0.5..x1-0.5, z0+0.5..z1-0.5)
+        // Interior white ceiling tucked cleanly inside exterior wall planes (x0+0.40..x1-0.40, z0+0.40..z1-0.40)
         {
-          const cx0 = x0 + thick, cx1 = x1 - thick, cz0 = z0 + thick, cz1 = z1 - thick;
-          const cyEave = yEave + slope * thick - thick;
+          const cx0 = x0 + 0.40, cx1 = x1 - 0.40, cz0 = z0 + 0.40, cz1 = z1 - 0.40;
+          const cyEave = yEave + slope * 0.40 - thick;
           const eastCZ1 = westOvZMax !== null ? z1 : cz1;
           addQuad(bCeiling, [cx0, cyEave, cz0], [cx0, cyEave, eastCZ1], [xm, yPeak - thick, eastCZ1], [xm, yPeak - thick, cz0], 6.0, false);
           addQuad(bSoffit,  [x0, yEave - thick, oz0], [x0, yEave - thick, z0], [xm, yPeak - thick, z0], [xm, yPeak - thick, oz0], 6.0, false);
@@ -1783,6 +1783,21 @@
       const eY1 = 12.6; // Master bedroom floor (3.6 ft ABOVE Entry Level 9.0; 9.0 ft floor-to-floor per Section B 8'-1" + 10.5")
       const eTop = 20.7; // East Wing eave (8'-1" above Master floor per Section B)
       const ePeak = 26.2; // East Wing gable ridge
+      const eCeilTop = (x) => (x <= 13.0 ? eTop + (ePeak - eTop) * ((x - 4) / 9) : eTop + (ePeak - eTop) * ((22 - x) / 9)) - 0.45;
+      function addSlopedXWallBox(batch, x0, x1, yBot, z0, z1, texScale = 6) {
+        if (x0 < 13.0 && x1 > 13.0) {
+          addSlopedXWallBox(batch, x0, 13.0, yBot, z0, z1, texScale);
+          addSlopedXWallBox(batch, 13.0, x1, yBot, z0, z1, texScale);
+          return;
+        }
+        const y0 = eCeilTop(x0), y1 = eCeilTop(x1);
+        addQuad(batch, [x0, yBot, z0], [x1, yBot, z0], [x1, y1, z0], [x0, y0, z0], texScale, false);
+        addQuad(batch, [x1, yBot, z1], [x0, yBot, z1], [x0, y0, z1], [x1, y1, z1], texScale, false);
+        addQuad(batch, [x0, yBot, z1], [x0, yBot, z0], [x0, y0, z0], [x0, y0, z1], texScale, false);
+        addQuad(batch, [x1, yBot, z0], [x1, yBot, z1], [x1, y1, z1], [x1, y1, z0], texScale, false);
+        addQuad(batch, [x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1], texScale, false);
+        addQuad(batch, [x0, yBot, z1], [x1, yBot, z1], [x1, yBot, z0], [x0, yBot, z0], texScale, false);
+      }
 
       setPart('EAST-FLOOR-LOWER', 'East Wing — Lower Floor');
       addBox(bIntFloor,  4.4, eY0 - 0.4, -14.8, 13.8, eY0, 10.1, 5.0, false); // West & stairwell lower floor
@@ -1799,25 +1814,25 @@
       // Exact Sheet 3 East Wing: 18'-0" E-W (x = 4..22) × 25'-8" N-S (z = -15.2..10.47 at stairwell, stepping to z = 7.47 east of x=13.83)
       setPart('EAST-WALL-NORTH', 'East Wing — North Wall');
       addWallWithOpenings(bShingleExt, bIntWall, 'Z', -15.2, 4, 22, eY0, eTop, 0.55, [
-        { u0: 16.8, u1: 21.4, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-N', label: 'East Wing — Upper NE Corner Window (North)' }
-      ], eTop - 0.50, [], null, [4.55, 21.45]);
+        { u0: 15.4, u1: 20.0, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-N', label: 'East Wing — Upper NE Corner Window (North)' }
+      ], eTop - 0.15, [], null, [4.55, 21.45]);
       setPart('EAST-WALL-SOUTH-STAIR-LOWER', 'East Wing — South Stairwell Wall (Lower)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY0, eY1, -0.55, [], eY1, [], null, [4.55, 13.83]);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY0, eY1, -0.55, [], eY1, [], null, [4.00, 13.83]);
       setPart('EAST-WALL-SOUTH-STAIR-UPPER', 'East Wing — South Stairwell Wall (Upper)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY1, eTop, -0.55, [], eTop - 0.50, [], null, [4.55, 13.83]);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.5, 4, 13.83, eY1, eTop, -0.55, [], eTop - 0.15, [], null, [4.00, 13.83]);
       setPart('EAST-WALL-SOUTH-LOWER', 'East Wing — South Bedroom Wall (Lower)');
       addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY0, eY1, -0.55, [], eY1, [], null, [13.83, 21.45]);
       setPart('EAST-WALL-SOUTH-UPPER', 'East Wing — South Bedroom Wall (Upper)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY1, eTop, -0.55, [], eTop - 0.50, [], null, [13.83, 21.45]);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 7.47, 13.83, 22, eY1, eTop, -0.55, [], eTop - 0.15, [], null, [13.83, 21.45]);
       setPart('EAST-WALL-EAST', 'East Wing — East Wall');
       addWallWithOpenings(bShingleExt, bIntWall, 'X', 22, -15.2, 7.47, eY0, eTop, -0.55, [
-        { u0: -14.6, u1: -10.6, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-E', label: 'East Wing — Upper NE Corner Window (East)' },
+        { u0: -13.2, u1: -9.2, v0: eY1 + 2.4, v1: eTop - 0.7, type: 'window', mullionV: true, mullionH: 0.32, code: 'EAST-WIN-NE-UPPER-E', label: 'East Wing — Upper NE Corner Window (East)' },
         { u0: -14.6, u1: -10.6, v0: eY0 + 2.4, v1: eY0 + 7.2, type: 'window', mullionV: true, mullionH: 0.25, code: 'EAST-WIN-NE-LOWER-E', label: 'East Wing — Lower NE Corner Window (East)' },
         { u0: 0.0,   u1: 1.825, v0: eY1,       v1: eY1 + 6.8, type: 'french_door', code: 'EAST-BALCONY-DOOR-N', label: 'Master Bedroom — East Balcony French Door (North Leaf)' },
         { u0: 1.825, u1: 3.65,  v0: eY1,       v1: eY1 + 6.8, type: 'french_door', code: 'EAST-BALCONY-DOOR-S', label: 'Master Bedroom — East Balcony French Door (South Leaf)' },
         { u0: 4.3,   u1: 6.5,   v0: eY1 + 2.4, v1: eY1 + 6.8, type: 'window', mullionV: false, code: 'EAST-WIN-SE-UPPER', label: 'Master Bedroom — Upper SE Balcony Window' },
         { u0: -5.03, u1: 7.47,  v0: eY0,       v1: eY1 - 0.90, type: 'open' }
-      ], eTop - 0.50, [], null, [-14.65, 6.92]);
+      ], eTop - 0.15, [], null, [-14.65, 6.92]);
       // Exterior portion of EAST-WALL-WEST (matches exact East endpoint of North Entry wall at x = 4.0)
       const ewExtZEnd = isRemodelD ? -14.12 : isRemodelC ? -12.11 : isRemodelB ? -7.49 : isRemodel ? -4.50 : 2.56;
       const mbLBot = (isRemodelC || isRemodelD) ? eY1 + 5.4 : eY1 + 5.0;
@@ -1834,7 +1849,7 @@
         ...ewAllWins.filter(w => w.u0 >= ewExtZEnd - 0.05)
       ];
       setPart('EAST-WALL-WEST', 'East Wing — West Wall (Courtyard Side)');
-      addWallWithOpenings(bShingleExt, bIntWall, 'X', 4, -15.2, ewExtZEnd, eY0, eTop, 0.55, ewExtHoles, eTop - 0.55, [], null, [-14.65, ewExtZEnd]);
+      addWallWithOpenings(bShingleExt, bIntWall, 'X', 4, -15.2, ewExtZEnd, eY0, eTop, 0.55, ewExtHoles, eTop - 0.15, [], null, [-14.65, ewExtZEnd]);
       // Interior portion of East Wing West wall (inside Foyer/Half Bath/Stairwell — drywall on BOTH faces, open for stairwell!)
       setPart('EAST-WALL-WEST-INT', 'East Wing — West Interior Wall (Foyer & Stairwell)');
       const yEwWestIntMax = (z) => {
@@ -1928,9 +1943,6 @@
       addEastWestSkylight(5.8, 8.8, -13.6, -11.2, 'MBATH-SKYLIGHT',      'Master Bath — Shower/Tub Room Skylight');
       addEastWestSkylight(5.8, 8.8,  -7.6,  -5.5, 'MBATH-SKYLIGHT-SINK', 'Master Bath — Vanity/Sink Room Skylight');
 
-      setPart('EAST-RIDGE-BEAM', 'Master Bedroom — Exposed Ridge Beam');
-      addBox(bWoodBeam, 12.7, ePeak - 1.2, -14.7, 13.3, ePeak - 0.6, 7.37, 4, false);
-
       // Solar Panel Arrays on East Wing West (MP2: 3 portrait) & East (MP3: 2 portrait) Roof Slopes (per 2025 Tesla Solar Plan)
       setPart('ROOF-SOLAR-PANELS', 'Main House — Roof Solar Panel Arrays', { isRoof: true });
       const solSlope = (ePeak - eTop) / 9.0;
@@ -1996,14 +2008,23 @@
       // =========================================================================
       // Master Bath: Tub/WC Room (z = -14.65..-9.20) + Sink/Vanity Room (z = -9.20..-3.87)
       setPart('INT-MBATH-WALLS', 'Master Bath — Interior Partition Walls (5" Framed)');
-      addBox(bIntWall, 4.55, eY1, -3.87, 9.80, eTop - 0.1, -3.45, 6, false);       // South sink-room partition
-      addBox(bIntWall, 9.38, eY1, -14.65, 9.80, eTop - 0.1, -8.30, 6, false);      // East wall of Tub/WC room
-      addBox(bIntWall, 9.38, eY1, -5.70, 9.80, eTop - 0.1, -3.45, 6, false);       // East pier South of sink-room doorway
-      addBox(bIntWall, 9.38, eY1 + 6.8, -8.30, 9.80, eTop - 0.1, -5.70, 6, false); // Header over Master Bath doorway
+      addSlopedXWallBox(bIntWall, 4.55, 9.80, eY1, -3.87, -3.45, 6);               // South sink-room partition
+      addBox(bIntWall, 9.38, eY1, -14.65, 9.80, eCeilTop(9.59), -8.30, 6, false);  // East wall of Tub/WC room
+      addBox(bIntWall, 9.38, eY1, -5.70, 9.80, eCeilTop(9.59), -3.45, 6, false);   // East pier South of sink-room doorway
+      addBox(bIntWall, 9.38, eY1 + 6.8, -8.30, 9.80, eCeilTop(9.59), -5.70, 6, false); // Header over Master Bath doorway
       // Dividing wall between Tub/WC room and Sink room with doorway (x = 5.4..7.6)
-      addBox(bIntWall, 4.55, eY1, -9.20, 5.40, eTop - 0.1, -8.78, 6, false);
-      addBox(bIntWall, 7.60, eY1, -9.20, 9.38, eTop - 0.1, -8.78, 6, false);
-      addBox(bIntWall, 5.40, eY1 + 6.8, -9.20, 7.60, eTop - 0.1, -8.78, 6, false);
+      addSlopedXWallBox(bIntWall, 4.55, 5.40, eY1, -9.20, -8.78, 6);
+      addSlopedXWallBox(bIntWall, 7.60, 9.38, eY1, -9.20, -8.78, 6);
+      addSlopedXWallBox(bIntWall, 5.40, 7.60, eY1 + 6.8, -9.20, -8.78, 6);
+      // Toilet/Shower mini-room door (hinged on West jamb, swings North into room toward EAST-WEST-WIN-MBATH-L)
+      addBox(bTrim, 5.34, eY1, -9.26, 5.50, eY1 + 6.85, -8.72, 4, true);
+      addBox(bTrim, 7.50, eY1, -9.26, 7.66, eY1 + 6.85, -8.72, 4, true);
+      addBox(bTrim, 5.34, eY1 + 6.64, -9.26, 7.66, eY1 + 6.88, -8.72, 4, true);
+      setPart('INT-MBATH-WC-DOOR', 'Master Bath — Toilet/Shower Room Door');
+      beginDoorObject('INT-MBATH-WC-DOOR', 5.50, -9.05, -85, 0);
+      addBox(bDoor, 5.50, eY1, -9.11, 7.50, eY1 + 6.64, -8.99, 4.5, true);
+      addBox(bHandle, 7.22, eY1 + 3.05, -9.16, 7.36, eY1 + 3.22, -8.94, 2, false);
+      endDoorObject();
 
       setPart('INT-MBATH-TUB', 'Master Bath — Bathtub & Shower');
       addBox(bFixture, 4.55, eY1, -14.65, 9.35, eY1 + 1.55, -12.10, 4, true);
@@ -2023,12 +2044,12 @@
 
       // Master Walk-In Closet (x = 4.55..9.80, z = -3.45..3.47, running right to North stairwell wall) per Sheet 3
       setPart('INT-MASTER-CLOSETS', 'Master Bedroom — Walk-In Closet');
-      addBox(bIntWall, 9.38, eY1, -3.45, 9.80, eTop - 0.1, -1.10, 6, false);       // East closet wall North of doors
-      addBox(bIntWall, 9.38, eY1,  1.60, 9.80, eTop - 0.1,  3.47, 6, false);       // East closet wall South of doors
-      addBox(bIntWall, 9.38, eY1 + 6.8, -1.10, 9.80, eTop - 0.1, 1.60, 6, false);  // Header over closet doors
+      addBox(bIntWall, 9.38, eY1, -3.45, 9.80, eCeilTop(9.59), -1.10, 6, false);       // East closet wall North of doors
+      addBox(bIntWall, 9.38, eY1,  1.60, 9.80, eCeilTop(9.59),  3.47, 6, false);       // East closet wall South of doors
+      addBox(bIntWall, 9.38, eY1 + 6.8, -1.10, 9.80, eCeilTop(9.59), 1.60, 6, false);  // Header over closet doors
       setPart('INT-MASTER-CLOSET-DOOR', 'Master Bedroom — Walk-In Closet Door');
       beginDoorObject('INT-MASTER-CLOSET-DOOR', 9.55, 1.52, 85, 0);
-      addBox(bTrim, 9.46, eY1, -1.02, 9.64, eY1 + 6.75, 1.52, 4.5, true);          // Walk-in closet bifold doors
+      addBox(bDoor, 9.46, eY1, -1.02, 9.64, eY1 + 6.75, 1.52, 4.5, true);          // Walk-in closet bifold doors
       endDoorObject();
       // Interior U-shaped closet shelving along North, West & South walls
       addBox(bWoodBeam, 4.60, eY1 + 5.4, -3.40, 9.35, eY1 + 5.55, -2.25, 4, false);
@@ -2041,13 +2062,25 @@
 
       // Master Bedroom interior stairwell enclosure walls (drywall on all faces) + framed entry doorway at top of UP stairs
       setPart('INT-MASTER-STAIR-WALL', 'Master Bedroom — Interior Stairwell Wall & Entry Doorway');
-      addBox(bIntWall, 4.55, 9.0, 3.47, 13.83, eTop - 0.1, 3.89, 6, false);          // North stairwell wall
+      addSlopedXWallBox(bIntWall, 4.55, 14.04, 9.0, 3.47, 3.89, 6);                   // North stairwell wall (to ceiling)
       addWallWithOpenings(bShingleExt, bIntWall, 'X', 13.83, 7.47, 10.50, eY0, eTop - 0.1, -0.42, [
         { u0: 7.90, u1: 9.75, v0: eY1 + 0.55, v1: eTop - 0.50, type: 'window', mullionV: false, mullionH: 0.50, code: 'STAIR-WIN-E-UPPER', label: 'Stairwell — Upper East Window' },
         { u0: 7.90, u1: 9.75, v0: eY0 + 1.20, v1: eY1 - 0.15,  type: 'window', mullionV: false, mullionH: 0.45, code: 'STAIR-WIN-E-LOWER', label: 'Stairwell — Lower Tall East Window' }
       ]);
       addQuad(bIntWall, [13.41, eY0, 7.47], [13.83, eY0, 7.47], [13.83, eTop - 0.1, 7.47], [13.41, eTop - 0.1, 7.47], 6, false);
-      addBox(bIntWall, 13.62, eY1 + 6.8, 3.47, 14.04, eTop - 0.1, 7.47, 6, false);   // Header over Master doorway
+      addBox(bIntWall, 13.62, eY1 + 6.8, 3.47, 14.04, eCeilTop(13.83), 7.47, 6, false);   // Header over Master doorway (to ceiling)
+      // Built-in bookshelf on North face of North stairwell wall between Closet & Master Door
+      setPart('INT-MASTER-BOOKSHELF', 'Master Bedroom — Built-In Bookshelf (North Stairwell Wall)');
+      addBox(bWoodBeam, 10.10, eY1, 3.39, 13.20, eY1 + 6.75, 3.47, 4, true); // Back panel
+      addBox(bWoodBeam, 10.10, eY1, 2.65, 10.26, eY1 + 6.75, 3.47, 4, true); // West upright
+      addBox(bWoodBeam, 11.57, eY1, 2.65, 11.73, eY1 + 6.75, 3.47, 4, true); // Center divider
+      addBox(bWoodBeam, 13.04, eY1, 2.65, 13.20, eY1 + 6.75, 3.47, 4, true); // East upright
+      addBox(bWoodBeam, 10.10, eY1, 2.65, 13.20, eY1 + 0.35, 3.47, 4, true); // Base plinth
+      addBox(bWoodBeam, 10.10, eY1 + 6.55, 2.65, 13.20, eY1 + 6.75, 3.47, 4, true); // Top crown
+      for (const msy of [eY1 + 1.55, eY1 + 2.75, eY1 + 3.95, eY1 + 5.15]) {
+        addBox(bWoodBeam, 10.26, msy, 2.68, 13.04, msy + 0.14, 3.47, 4, true);
+      }
+      setPart('INT-MASTER-STAIR-WALL', 'Master Bedroom — Interior Stairwell Wall & Entry Doorway');
       // Flat stairwell ceiling + recessed lights over UP stairs & upper landing
       addQuad(bCeiling, [4.55, eTop - 0.50, 3.89], [13.41, eTop - 0.50, 3.89], [13.41, eTop - 0.50, 9.95], [4.55, eTop - 0.50, 9.95], 6, false);
       addBox(bWhiteDoor, 8.2, eTop - 0.52, 5.2, 8.8, eTop - 0.46, 5.8, 2, false);
@@ -2057,14 +2090,14 @@
       addBox(bTrim, 13.54, eY1, 7.05, 14.10, eY1 + 6.85, 7.31, 4, true);
       addBox(bTrim, 13.54, eY1 + 6.62, 3.82, 14.10, eY1 + 6.88, 7.31, 4, true);
       setPart('MASTER-DOOR', 'Master Bedroom — 6-Panel Wood Entry Door');
-      beginDoorObject('MASTER-DOOR', 13.83, 7.05, 88);
+      beginDoorObject('MASTER-DOOR', 13.83, 7.05, 80);
       // 3D 6-panel (2x3) wood door leaf
-      addBox(bTrim, 13.77, eY1, 4.08, 13.89, eY1 + 6.62, 7.05, 4, true); // Base door core
+      addBox(bDoor, 13.77, eY1, 4.08, 13.89, eY1 + 6.62, 7.05, 4, true); // Base door core
       const dZ0 = 4.08, dZ1 = 7.05, dZm = 5.56;
       const pRows = [[eY1 + 0.38, eY1 + 2.25], [eY1 + 2.55, eY1 + 4.65], [eY1 + 4.95, eY1 + 6.25]];
       for (const [py0, py1] of pRows) {
-        addBox(bWoodBeam, 13.73, py0, dZ0 + 0.24, 13.93, py1, dZm - 0.14, 4, true);
-        addBox(bWoodBeam, 13.73, py0, dZm + 0.14, 13.93, py1, dZ1 - 0.24, 4, true);
+        addBox(bDoor, 13.73, py0, dZ0 + 0.24, 13.93, py1, dZm - 0.14, 4, true);
+        addBox(bDoor, 13.73, py0, dZm + 0.14, 13.93, py1, dZ1 - 0.24, 4, true);
       }
       addBox(bBlack,  13.68, eY1 + 3.05, 4.26, 13.98, eY1 + 3.22, 4.42, 2, false);
       endDoorObject();
@@ -2116,17 +2149,17 @@
       addBox(bFixture, 7.05, eY0,  0.20, 9.30, eY0 + 3.05, 2.45, 4, true);         // Dryer (East)
       addBox(bMetal,   4.70, eY0 + 3.05, 2.00, 9.25, eY0 + 3.45, 2.45, 2, false);  // Rear control panels
       // White folding (bifold) doors on the North front of the laundry closet (double-tap to open)
-      setPart('INT-LAUNDRY-DOOR-W', 'Lower Level — Laundry White Folding Door (West)');
+      setPart('INT-LAUNDRY-DOOR-W', 'Lower Level — Laundry Folding Door (West)');
       beginDoorObject('INT-LAUNDRY-DOOR-W', 4.60, -0.08, 75, 0);
-      addBox(bWhiteDoor, 4.60, eY0, -0.15, 5.76, eY0 + 6.75, -0.02, 4, true);
-      addBox(bWhiteDoor, 5.78, eY0, -0.15, 6.94, eY0 + 6.75, -0.02, 4, true);
-      addBox(bHandle,    6.76, eY0 + 3.1, -0.20, 6.88, eY0 + 3.5, -0.15, 2, false);
+      addBox(bDoor, 4.60, eY0, -0.15, 5.76, eY0 + 6.75, -0.02, 4, true);
+      addBox(bDoor, 5.78, eY0, -0.15, 6.94, eY0 + 6.75, -0.02, 4, true);
+      addBox(bHandle, 6.76, eY0 + 3.1, -0.20, 6.88, eY0 + 3.5, -0.15, 2, false);
       endDoorObject();
-      setPart('INT-LAUNDRY-DOOR-E', 'Lower Level — Laundry White Folding Door (East)');
+      setPart('INT-LAUNDRY-DOOR-E', 'Lower Level — Laundry Folding Door (East)');
       beginDoorObject('INT-LAUNDRY-DOOR-E', 9.34, -0.08, -75, 0);
-      addBox(bWhiteDoor, 6.98, eY0, -0.15, 8.15, eY0 + 6.75, -0.02, 4, true);
-      addBox(bWhiteDoor, 8.17, eY0, -0.15, 9.34, eY0 + 6.75, -0.02, 4, true);
-      addBox(bHandle,    7.04, eY0 + 3.1, -0.20, 7.16, eY0 + 3.5, -0.15, 2, false);
+      addBox(bDoor, 6.98, eY0, -0.15, 8.15, eY0 + 6.75, -0.02, 4, true);
+      addBox(bDoor, 8.17, eY0, -0.15, 9.34, eY0 + 6.75, -0.02, 4, true);
+      addBox(bHandle, 7.04, eY0 + 3.1, -0.20, 7.16, eY0 + 3.5, -0.15, 2, false);
       endDoorObject();
 
       // Under-Stair Storage Room (x = 4.55..9.38, z = 2.97..7.47, 4'-0" clear) under Upper Stair Flight
@@ -2272,26 +2305,26 @@
         addBox(bTrim, -3.03, 15.80, 6.80, -2.91, 16.00, 9.50, 4, true);
         setPart('FOYER-CLOSET-DOOR-W', 'Entry Foyer — Coat Closet Door (West)');
         beginDoorObject('FOYER-CLOSET-DOOR-W', -2.93, 9.32, -85, 0);
-        addBox(bTrim, -2.99, 9.0, 6.98, -2.87, 15.80, 9.32, 4.5, true);
+        addBox(bDoor, -2.99, 9.0, 6.98, -2.87, 15.80, 9.32, 4.5, true);
         const cZm = 8.15;
         for (const [cy0, cy1] of [[9.35, 11.15], [11.45, 13.55], [13.85, 15.40]]) {
-          addBox(bWoodBeam, -3.02, cy0, 7.16, -2.86, cy1, cZm - 0.10, 4, true);
-          addBox(bWoodBeam, -3.02, cy0, cZm + 0.10, -2.86, cy1, 9.14, 4, true);
+          addBox(bDoor, -3.02, cy0, 7.16, -2.86, cy1, cZm - 0.10, 4, true);
+          addBox(bDoor, -3.02, cy0, cZm + 0.10, -2.86, cy1, 9.14, 4, true);
         }
         addBox(bHandle, -3.11, 12.02, 7.10, -2.97, 12.22, 7.30, 2, false);
         endDoorObject();
         setPart('FOYER-CLOSET-DOOR-E-N', 'Entry Foyer — Coat Closet Doors (East North)');
         beginDoorObject('FOYER-CLOSET-DOOR-E-N', -0.21, 6.90, -85, 0);
-        addBox(bTrim,   -0.31, 9.0,  6.90, -0.11, 13.55, 8.12, 4.5, true);
+        addBox(bDoor,   -0.31, 9.0,  6.90, -0.11, 13.55, 8.12, 4.5, true);
         addBox(bHandle, -0.13, 12.1, 7.94, -0.03, 12.6,  8.04, 2, false);
-        addBox(bTrim,   -0.31, 13.70, 6.90, -0.11, 15.85, 8.12, 4.5, true);
+        addBox(bDoor,   -0.31, 13.70, 6.90, -0.11, 15.85, 8.12, 4.5, true);
         addBox(bHandle, -0.13, 14.0,  7.94, -0.03, 14.4,  8.04, 2, false);
         endDoorObject();
         setPart('FOYER-CLOSET-DOOR-E-S', 'Entry Foyer — Coat Closet Doors (East South)');
         beginDoorObject('FOYER-CLOSET-DOOR-E-S', -0.21, 9.42, 85, 0);
-        addBox(bTrim,   -0.31, 9.0,  8.20, -0.11, 13.55, 9.42, 4.5, true);
+        addBox(bDoor,   -0.31, 9.0,  8.20, -0.11, 13.55, 9.42, 4.5, true);
         addBox(bHandle, -0.13, 12.1, 8.28, -0.03, 12.6,  8.38, 2, false);
-        addBox(bTrim,   -0.31, 13.70, 8.20, -0.11, 15.85, 9.42, 4.5, true);
+        addBox(bDoor,   -0.31, 13.70, 8.20, -0.11, 15.85, 9.42, 4.5, true);
         addBox(bHandle, -0.13, 14.0,  8.28, -0.03, 14.4,  8.38, 2, false);
         endDoorObject();
       } else {
@@ -2301,21 +2334,21 @@
         addBox(bIntWall, -5.85, 9.0, 6.66, -5.55, 16.2, 9.55, 6, false);
         setPart('REMODEL-CLOSET-DOOR-W', 'Remodel — Coat Closet Door (West)');
         beginDoorObject('REMODEL-CLOSET-DOOR-W', -8.00, 6.72, -85, 0);
-        addBox(bTrim, -8.00, 9.0, 6.62, -6.00, 15.85, 6.82, 4.5, true);
+        addBox(bDoor, -8.00, 9.0, 6.62, -6.00, 15.85, 6.82, 4.5, true);
         addBox(bHandle, -6.22, 12.1, 6.54, -6.12, 12.6, 6.64, 2, false);
         endDoorObject();
         setPart('REMODEL-CLOSET-DOOR-E-W', 'Remodel — Coat Closet Doors (East-West)');
         beginDoorObject('REMODEL-CLOSET-DOOR-E-W', -5.40, 6.72, -85, 0);
-        addBox(bTrim, -5.40, 9.0, 6.62, -3.05, 13.55, 6.82, 4.5, true);
+        addBox(bDoor, -5.40, 9.0, 6.62, -3.05, 13.55, 6.82, 4.5, true);
         addBox(bHandle, -3.22, 12.1, 6.54, -3.12, 12.6, 6.64, 2, false);
-        addBox(bTrim, -5.40, 13.70, 6.62, -3.05, 15.85, 6.82, 4.5, true);
+        addBox(bDoor, -5.40, 13.70, 6.62, -3.05, 15.85, 6.82, 4.5, true);
         addBox(bHandle, -3.22, 14.0, 6.54, -3.12, 14.4, 6.64, 2, false);
         endDoorObject();
         setPart('REMODEL-CLOSET-DOOR-E-E', 'Remodel — Coat Closet Doors (East-East)');
         beginDoorObject('REMODEL-CLOSET-DOOR-E-E', -0.63, 6.72, 85, 0);
-        addBox(bTrim, -2.95, 9.0, 6.62, -0.63, 13.55, 6.82, 4.5, true);
+        addBox(bDoor, -2.95, 9.0, 6.62, -0.63, 13.55, 6.82, 4.5, true);
         addBox(bHandle, -2.87, 12.1, 6.54, -2.77, 12.6, 6.64, 2, false);
-        addBox(bTrim, -2.95, 13.70, 6.62, -0.63, 15.85, 6.82, 4.5, true);
+        addBox(bDoor, -2.95, 13.70, 6.62, -0.63, 15.85, 6.82, 4.5, true);
         addBox(bHandle, -2.87, 14.0, 6.54, -2.77, 14.4, 6.64, 2, false);
         endDoorObject();
       }
@@ -2490,7 +2523,8 @@
       }
 
       setPart('ENTRY-WALL-SOUTH', 'Entry Bridge — South Wall');
-      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.05, -8.84, 4.0, 8.45, 17.2, -0.55, [], 16.70, [], null, [-8.29, 3.45]);
+      addWallWithOpenings(bShingleExt, bIntWall, 'Z', 10.05, -8.84, 4.0, 8.45, 17.2, -0.55, [], 17.20, [], null, [-8.29, 4.00]);
+      addQuad(bIntWall, [4.00, 8.45, 10.05], [4.00, 8.45, 9.50], [4.00, 17.20, 9.50], [4.00, 17.20, 10.05], 7.0, false);
       setPart('ENTRY-WALL-WEST-RETURN', 'Entry Foyer — West Return Wall (Between Living & Entry South)');
       addWallWithOpenings(bShingleExt, bIntWall, 'X', -8.84, 8.35, 10.05, 9.0, 17.2, 0.55, [
         { u0: 8.40, u1: 9.45, v0: 9.4, v1: 15.8, type: 'window', code: 'ENTRY-WIN-WEST-NARROW', label: 'Entry Foyer — Vertical Narrow Window (West Return)' }
@@ -2763,26 +2797,26 @@
       setPart('INT-DEN-BARN-DOOR', 'Den — Sliding Wood Barn Door & Steel Track');
       addBox(bMetal, -36.58, 15.65, 0.40, -36.44, 15.82, 6.60, 2, true);
       beginDoorObject('INT-DEN-BARN-DOOR', -36.5, 0.55, 0, 2.95);
-      addBox(bTrim,  -36.58,  9.05,  0.55, -36.42, 15.50, 3.55, 4.5, true);
-      addBox(bWoodBeam, -36.42,  9.05,  0.55, -36.36, 15.50, 0.82, 4, true);
-      addBox(bWoodBeam, -36.42,  9.05,  3.28, -36.36, 15.50, 3.55, 4, true);
-      addBox(bWoodBeam, -36.42,  9.05,  0.55, -36.36,  9.45, 3.55, 4, true);
-      addBox(bWoodBeam, -36.42, 12.15,  0.55, -36.36, 12.48, 3.55, 4, true);
-      addBox(bWoodBeam, -36.42, 15.10,  0.55, -36.36, 15.50, 3.55, 4, true);
+      addBox(bDoor,  -36.58,  9.05,  0.55, -36.42, 15.50, 3.55, 4.5, true);
+      addBox(bDoor, -36.42,  9.05,  0.55, -36.36, 15.50, 0.82, 4, true);
+      addBox(bDoor, -36.42,  9.05,  3.28, -36.36, 15.50, 3.55, 4, true);
+      addBox(bDoor, -36.42,  9.05,  0.55, -36.36,  9.45, 3.55, 4, true);
+      addBox(bDoor, -36.42, 12.15,  0.55, -36.36, 12.48, 3.55, 4, true);
+      addBox(bDoor, -36.42, 15.10,  0.55, -36.36, 15.50, 3.55, 4, true);
       addBox(bMetal, -36.44, 14.90,  0.95, -36.34, 15.92, 1.15, 2, true);
       addBox(bMetal, -36.44, 14.90,  2.95, -36.34, 15.92, 3.15, 2, true);
       addBox(bMetal, -36.36, 11.70,  0.86, -36.24, 12.90, 0.98, 2, true);
       endDoorObject();
 
-      // Built-in L-shaped bookshelves in the NW corner of Living-Dining
+      // Built-in L-shaped bookshelves in the NW corner of Living-Dining (clear of LIVING-WEST-DOOR-N at z=-8.60)
       setPart('INT-LIVING-BOOKSHELVES', 'Living Room — NW Corner L-Shaped Built-In Bookshelves');
       addBox(bWoodBeam, -36.62, 9.0, -12.60, -35.52, 15.6, -12.43, 4, true);
-      addBox(bWoodBeam, -36.62, 9.0,  -7.52, -35.52, 15.6,  -7.35, 4, true);
-      addBox(bWoodBeam, -36.62, 9.0,  -9.98, -35.52, 15.6,  -9.82, 4, true);
+      addBox(bWoodBeam, -36.62, 9.0,  -9.02, -35.52, 15.6,  -8.85, 4, true);
+      addBox(bWoodBeam, -36.62, 9.0, -10.80, -35.52, 15.6, -10.64, 4, true);
       addBox(bWoodBeam, -33.55, 9.0, -12.60, -33.39, 15.6, -11.50, 4, true);
       addBox(bWoodBeam, -31.62, 9.0, -12.60, -31.45, 15.6, -11.50, 4, true);
       for (let sy = 9.3; sy <= 15.5; sy += 1.2) {
-        addBox(bWoodBeam, -36.62, sy, -12.60, -35.52, sy + 0.14,  -7.35, 4, true);
+        addBox(bWoodBeam, -36.62, sy, -12.60, -35.52, sy + 0.14,  -8.85, 4, true);
         addBox(bWoodBeam, -35.52, sy, -12.60, -31.45, sy + 0.14, -11.50, 4, true);
       }
 
