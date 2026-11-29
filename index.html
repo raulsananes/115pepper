@@ -350,7 +350,22 @@
           <button type="button" data-cat="Remodel/Plan" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Remodel</button>
           <button type="button" data-cat="UI/Controls" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">UI/Bug</button>
         </div>
-        <textarea id="pick-note-input" rows="2" placeholder="Enter requested change or note for the Google Sheet..." class="w-full rounded-lg bg-[var(--background)]/90 border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] resize-none select-text"></textarea>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="pick-cam-btn" type="button" class="px-2 py-1 rounded-md bg-sky-600/20 text-sky-400 border border-sky-500/30 text-[11px] font-medium hover:bg-sky-600/30 transition">📷 Live Camera (HUD)</button>
+          <button id="pick-file-btn" type="button" class="px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-[11px] font-medium hover:opacity-90 transition">📁 Native / File</button>
+          <input id="pick-file-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        </div>
+        <div id="pick-photo-preview-wrap" class="hidden flex items-center gap-2 p-1.5 rounded-lg bg-[var(--background)]/80 border border-[var(--border)]">
+          <img id="pick-photo-thumb" alt="Attached photo" class="w-14 h-11 object-cover rounded border border-[var(--border)] shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div id="pick-photo-sensor" class="text-[10px] text-[var(--muted-foreground)] truncate">GPS &amp; angle captured</div>
+            <div class="flex items-center gap-1.5 mt-1">
+              <button id="pick-photo-edit-btn" type="button" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-semibold hover:bg-amber-500/30">✏️ Highlight / Mask</button>
+              <button id="pick-photo-clear-btn" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px] hover:opacity-80">✕ Remove</button>
+            </div>
+          </div>
+        </div>
+        <textarea id="pick-note-input" rows="2" placeholder="Enter requested change or note (e.g. model window trim, ignore furniture)..." class="w-full rounded-lg bg-[var(--background)]/90 border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] resize-none select-text"></textarea>
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="pick-editor-meta" class="text-[10px] text-[var(--muted-foreground)] truncate">Editor</span>
@@ -360,6 +375,60 @@
         </div>
         <div id="pick-save-status" class="hidden text-[11px] font-medium"></div>
       </div>
+    </div>
+
+    <!-- Live Camera Viewfinder with On-Screen GPS & Angle HUD -->
+    <div id="cam-modal" class="hidden fixed inset-0 z-50 bg-black flex flex-col select-none">
+      <div class="relative flex-1 overflow-hidden flex items-center justify-center">
+        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <!-- Top HUD Bar -->
+        <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
+          <div class="px-3 py-2 rounded-xl bg-black/70 border border-white/15 text-white text-[11px] font-mono backdrop-blur-sm space-y-0.5 max-w-[78%]">
+            <div id="cam-hud-target" class="text-sky-300 font-bold truncate">Pin: —</div>
+            <div id="cam-hud-gps">GPS: acquiring...</div>
+            <div id="cam-hud-orient">Heading: — · Pitch: — · Roll: —</div>
+          </div>
+          <button id="cam-close-btn" type="button" class="pointer-events-auto px-3 py-1.5 rounded-xl bg-black/75 border border-white/25 text-white text-xs font-semibold hover:bg-black">✕ Close</button>
+        </div>
+        <!-- Center Level Reticle -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-24 h-24 rounded-full border border-white/25 flex items-center justify-center">
+            <div id="cam-level-line" class="w-16 h-0.5 bg-emerald-400/90 transition-transform duration-75"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-neutral-950 border-t border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+        <button id="cam-flip-btn" type="button" class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-medium hover:bg-white/20">🔄 Flip</button>
+        <button id="cam-snap-btn" type="button" class="px-6 py-2.5 rounded-full bg-sky-500 text-white text-sm font-bold shadow-lg hover:bg-sky-400">📷 Capture</button>
+        <label class="flex items-center gap-1.5 text-white/80 text-[11px] cursor-pointer">
+          <input id="cam-stamp-chk" type="checkbox" checked class="accent-sky-500" />
+          <span>Stamp HUD</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Photo Preview Annotation Modal (Highlight Borders / Mask Clutter) -->
+    <div id="photo-edit-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col p-2 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 text-white text-xs shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="pe-tool-highlight" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-white font-semibold">✏️ Highlight</button>
+          <button id="pe-tool-mask" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white font-medium">⬛ Mask / Hide</button>
+          <button id="pe-undo-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white font-medium">↩ Undo</button>
+          <button id="pe-clear-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white font-medium">Clear</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1.5 text-[11px] text-white/85 cursor-pointer">
+            <input id="pe-stamp-chk" type="checkbox" checked class="accent-sky-500" />
+            <span>Stamp GPS &amp; Angles</span>
+          </label>
+          <button id="pe-cancel-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white">Cancel</button>
+          <button id="pe-done-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">✓ Done</button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden bg-neutral-950 rounded-xl border border-white/15 relative">
+        <canvas id="pe-canvas" class="max-w-full max-h-full touch-none cursor-crosshair"></canvas>
+      </div>
+      <div id="pe-sensor-bar" class="pt-1.5 text-[11px] font-mono text-white/75 text-center truncate"></div>
     </div>
 
     <!-- Permit Options Table Modal -->
@@ -4595,6 +4664,7 @@
       }
 
       const CODE_GS_TEMPLATE = [
+        "const PHOTO_FOLDER_ID = '1eIvWFFZKqZGPMeMkj6V4CTXslavqP0yD';",
         "const EDITOR_HASHES = {",
         "  '8540ef429a47de3733d2005bf0a703bc771a48838070724b8af9695cc614d3b3': 'Raul',",
         "  '3e1c7acc5b2822f499fd36933f93d05c6f8fdec7f110394c151aa7cda1263b93': 'Jess'",
@@ -4620,7 +4690,7 @@
         "  for (let i = 1; i < values.length; i++) {",
         "    const r = values[i];",
         "    if (!r[0] && !r[6]) continue;",
-        "    rows.push({ id: String(r[0]||''), requestedAt: String(r[1]||''), submittedBy: String(r[2]||''), targetCode: String(r[3]||''), elementLabel: String(r[4]||''), category: String(r[5]||''), note: String(r[6]||''), viewContext: String(r[7]||''), status: String(r[8]||'Pending'), implementedAt: String(r[9]||''), commit: String(r[10]||'') });",
+        "    rows.push({ id: String(r[0]||''), requestedAt: String(r[1]||''), submittedBy: String(r[2]||''), targetCode: String(r[3]||''), elementLabel: String(r[4]||''), category: String(r[5]||''), note: String(r[6]||''), viewContext: String(r[7]||''), status: String(r[8]||'Pending'), implementedAt: String(r[9]||''), commit: String(r[10]||''), photoUrl: String(r[11]||'') });",
         "  }",
         "  return _jsonOut({ ok: true, editor: who, rows: rows });",
         "}",
@@ -4631,7 +4701,7 @@
         "  if (!who) return _jsonOut({ ok: false, error: 'Unauthorized: only editor codes may submit changes' });",
         "  if (req.action === 'ping') return _jsonOut({ ok: true, editor: who, message: 'Connected to 115 Pepper Ave Change Log' });",
         "  const note = String(req.note || '').trim();",
-        "  if (!note) return _jsonOut({ ok: false, error: 'Note text is required' });",
+        "  if (!note && !req.photoBase64) return _jsonOut({ ok: false, error: 'Note text or photo is required' });",
         "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
         "  const sheet = ss.getSheetByName('Change Log') || ss.getSheets()[0];",
         "  const lock = LockService.getScriptLock();",
@@ -4640,7 +4710,7 @@
         "    const lastRow = sheet.getLastRow();",
         "    const reqTs = String(req.requestedAt || _formatPT(new Date()));",
         "    const tgt = String(req.targetCode || '');",
-        "    if (lastRow >= 2) {",
+        "    if (lastRow >= 2 && !req.photoBase64) {",
         "      const checkStart = Math.max(2, lastRow - 25);",
         "      const recent = sheet.getRange(checkStart, 1, lastRow - checkStart + 1, 7).getValues();",
         "      for (let i = recent.length - 1; i >= 0; i--) {",
@@ -4655,8 +4725,16 @@
         "      for (let i = 0; i < ids.length; i++) { const m = String(ids[i][0]||'').match(/(\\d+)/); if (m) nextNum = Math.max(nextNum, parseInt(m[1],10)+1); }",
         "    }",
         "    const id = 'CHG-' + ('000' + nextNum).slice(-3);",
-        "    sheet.appendRow([id, reqTs, who, tgt, String(req.elementLabel||''), String(req.category||'Note'), note, String(req.viewContext||''), 'Pending', '', '']);",
-        "    return _jsonOut({ ok: true, id: id, submittedBy: who, requestedAt: reqTs, status: 'Pending' });",
+        "    let photoUrl = '';",
+        "    if (req.photoBase64) {",
+        "      const folder = DriveApp.getFolderById(PHOTO_FOLDER_ID);",
+        "      const bytes = Utilities.base64Decode(String(req.photoBase64));",
+        "      const blob = Utilities.newBlob(bytes, 'image/jpeg', String(req.photoName || (id + '.jpg')));",
+        "      const file = folder.createFile(blob);",
+        "      photoUrl = file.getUrl();",
+        "    }",
+        "    sheet.appendRow([id, reqTs, who, tgt, String(req.elementLabel||''), String(req.category||'Note'), note || 'Photo reference attached', String(req.viewContext||''), 'Pending', '', '', photoUrl]);",
+        "    return _jsonOut({ ok: true, id: id, submittedBy: who, requestedAt: reqTs, status: 'Pending', photoUrl: photoUrl });",
         "  } finally { lock.releaseLock(); }",
         "}"
       ].join("\n");
@@ -5139,6 +5217,16 @@
           ctxEl.textContent = r.commit ? `${r.commit} · ${r.viewContext || ''}` : (r.viewContext || '');
           foot.appendChild(ctxEl);
 
+          if (r.photoUrl) {
+            const pLink = document.createElement('a');
+            pLink.href = r.photoUrl;
+            pLink.target = '_blank';
+            pLink.rel = 'noopener';
+            pLink.className = 'px-2 py-0.5 rounded bg-sky-600/20 text-sky-400 border border-sky-500/30 text-[10px] font-semibold hover:bg-sky-600/30';
+            pLink.textContent = '📷 Photo ↗';
+            foot.appendChild(pLink);
+          }
+
           const urlMatch = String(r.viewContext || '').match(/https?:\/\/\S+\?(\S+)/);
           if (urlMatch) {
             const flyBtn = document.createElement('button');
@@ -5211,10 +5299,385 @@
         });
       }
 
+      // Photo + GPS + Phone Orientation (Compass/Pitch/Roll) + Highlight/Mask Annotation
+      const pickCamBtn = document.getElementById('pick-cam-btn');
+      const pickFileBtn = document.getElementById('pick-file-btn');
+      const pickFileInput = document.getElementById('pick-file-input');
+      const pickPhotoPreviewWrap = document.getElementById('pick-photo-preview-wrap');
+      const pickPhotoThumb = document.getElementById('pick-photo-thumb');
+      const pickPhotoSensor = document.getElementById('pick-photo-sensor');
+      const pickPhotoEditBtn = document.getElementById('pick-photo-edit-btn');
+      const pickPhotoClearBtn = document.getElementById('pick-photo-clear-btn');
+
+      const camModal = document.getElementById('cam-modal');
+      const camVideo = document.getElementById('cam-video');
+      const camHudTarget = document.getElementById('cam-hud-target');
+      const camHudGps = document.getElementById('cam-hud-gps');
+      const camHudOrient = document.getElementById('cam-hud-orient');
+      const camLevelLine = document.getElementById('cam-level-line');
+      const camCloseBtn = document.getElementById('cam-close-btn');
+      const camFlipBtn = document.getElementById('cam-flip-btn');
+      const camSnapBtn = document.getElementById('cam-snap-btn');
+      const camStampChk = document.getElementById('cam-stamp-chk');
+
+      const photoEditModal = document.getElementById('photo-edit-modal');
+      const peCanvas = document.getElementById('pe-canvas');
+      const peToolHighlight = document.getElementById('pe-tool-highlight');
+      const peToolMask = document.getElementById('pe-tool-mask');
+      const peUndoBtn = document.getElementById('pe-undo-btn');
+      const peClearBtn = document.getElementById('pe-clear-btn');
+      const peStampChk = document.getElementById('pe-stamp-chk');
+      const peCancelBtn = document.getElementById('pe-cancel-btn');
+      const peDoneBtn = document.getElementById('pe-done-btn');
+      const peSensorBar = document.getElementById('pe-sensor-bar');
+
+      let attachedPhoto = null;
+      let liveSensor = { lat: null, lon: null, acc: null, heading: null, pitch: null, roll: null };
+      let camStream = null;
+      let camFacingMode = 'environment';
+      let gpsWatchId = null;
+      let orientActive = false;
+
+      function cardinalDir(deg) {
+        if (deg == null || !isFinite(deg)) return '';
+        const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+      }
+
+      function formatSensorSummary(s = liveSensor) {
+        const parts = [];
+        if (s.lat != null && s.lon != null) {
+          parts.push(`GPS ${s.lat.toFixed(5)},${s.lon.toFixed(5)}${s.acc != null ? ` (±${Math.round(s.acc)}m)` : ''}`);
+        }
+        if (s.heading != null) parts.push(`Heading ${Math.round(s.heading)}° ${cardinalDir(s.heading)}`);
+        if (s.pitch != null || s.roll != null) {
+          parts.push(`Pitch ${s.pitch != null ? Math.round(s.pitch) + '°' : '—'} Roll ${s.roll != null ? Math.round(s.roll) + '°' : '—'}`);
+        }
+        return parts.join(' | ');
+      }
+
+      function updateCamHud() {
+        if (camHudTarget) camHudTarget.textContent = `Pin: ${selectedCopyCode || (selectedPart ? selectedPart.code : 'Model')}`;
+        if (camHudGps) {
+          camHudGps.textContent = (liveSensor.lat != null && liveSensor.lon != null)
+            ? `GPS: ${liveSensor.lat.toFixed(5)}, ${liveSensor.lon.toFixed(5)} (±${Math.round(liveSensor.acc || 0)}m)`
+            : 'GPS: acquiring...';
+        }
+        if (camHudOrient) {
+          const hStr = liveSensor.heading != null ? `${Math.round(liveSensor.heading)}° ${cardinalDir(liveSensor.heading)}` : '—';
+          const pStr = liveSensor.pitch != null ? `${Math.round(liveSensor.pitch)}°` : '—';
+          const rStr = liveSensor.roll != null ? `${Math.round(liveSensor.roll)}°` : '—';
+          camHudOrient.textContent = `Heading: ${hStr} · Pitch: ${pStr} · Roll: ${rStr}`;
+        }
+        if (camLevelLine && liveSensor.roll != null) {
+          const r = Math.max(-45, Math.min(45, liveSensor.roll));
+          camLevelLine.style.transform = `rotate(${-r}deg)`;
+          camLevelLine.style.background = Math.abs(r) < 2.5 ? 'rgba(52, 211, 153, 0.95)' : 'rgba(56, 189, 248, 0.9)';
+        }
+      }
+
+      function onDeviceOrient(e) {
+        let heading = null;
+        if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading;
+        else if (typeof e.alpha === 'number') heading = (360 - e.alpha) % 360;
+        if (heading != null && isFinite(heading)) liveSensor.heading = (heading + 360) % 360;
+        if (typeof e.beta === 'number' && isFinite(e.beta)) liveSensor.pitch = e.beta;
+        if (typeof e.gamma === 'number' && isFinite(e.gamma)) liveSensor.roll = e.gamma;
+        updateCamHud();
+      }
+
+      async function startSensors() {
+        if (!orientActive) {
+          try {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+              await DeviceOrientationEvent.requestPermission().catch(() => {});
+            }
+          } catch (_) {}
+          window.addEventListener('deviceorientationabsolute', onDeviceOrient, true);
+          window.addEventListener('deviceorientation', onDeviceOrient, true);
+          orientActive = true;
+        }
+        if (gpsWatchId === null && navigator.geolocation) {
+          gpsWatchId = navigator.geolocation.watchPosition(
+            (pos) => {
+              liveSensor.lat = pos.coords.latitude;
+              liveSensor.lon = pos.coords.longitude;
+              liveSensor.acc = pos.coords.accuracy;
+              updateCamHud();
+            },
+            () => {},
+            { enableHighAccuracy: true, maximumAge: 3000, timeout: 8000 }
+          );
+        }
+        updateCamHud();
+      }
+
+      function stopSensors() {
+        if (orientActive) {
+          window.removeEventListener('deviceorientationabsolute', onDeviceOrient, true);
+          window.removeEventListener('deviceorientation', onDeviceOrient, true);
+          orientActive = false;
+        }
+        if (gpsWatchId !== null && navigator.geolocation) {
+          navigator.geolocation.clearWatch(gpsWatchId);
+          gpsWatchId = null;
+        }
+      }
+
+      function clearAttachedPhoto() {
+        attachedPhoto = null;
+        if (pickPhotoPreviewWrap) pickPhotoPreviewWrap.classList.add('hidden');
+        if (pickPhotoThumb) pickPhotoThumb.src = '';
+        if (pickFileInput) pickFileInput.value = '';
+      }
+
+      function renderCompositePhoto(imgEl, strokes = [], stampHud = true, sensorSummary = '') {
+        const maxDim = 1440;
+        const scale = Math.min(1, maxDim / Math.max(imgEl.naturalWidth || imgEl.width, imgEl.naturalHeight || imgEl.height));
+        const w = Math.max(1, Math.round((imgEl.naturalWidth || imgEl.width) * scale));
+        const h = Math.max(1, Math.round((imgEl.naturalHeight || imgEl.height) * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(imgEl, 0, 0, w, h);
+
+        for (const st of strokes) {
+          if (!st.pts || st.pts.length < 2) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (st.tool === 'mask') {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.lineWidth = Math.max(18, w * 0.032);
+          } else {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = Math.max(6, w * 0.01);
+          }
+          ctx.beginPath();
+          ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
+          for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0] * w, st.pts[i][1] * h);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (stampHud) {
+          const line1 = `${selectedCopyCode || (selectedPart ? selectedPart.code : '115 Pepper')} · ${formatNowPT(new Date())}`;
+          const line2 = sensorSummary || 'No GPS/Orientation sensor data';
+          const pad = Math.max(10, Math.round(w * 0.014));
+          const fontSize = Math.max(13, Math.round(w * 0.018));
+          ctx.save();
+          ctx.font = `bold ${fontSize}px monospace`;
+          const boxW = Math.min(w - pad * 2, Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) + pad * 2);
+          const boxH = fontSize * 2.8 + pad;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+          ctx.fillRect(pad, h - boxH - pad, boxW, boxH);
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText(line1, pad * 2, h - boxH + fontSize * 0.35);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = `${Math.round(fontSize * 0.9)}px monospace`;
+          ctx.fillText(line2, pad * 2, h - pad - Math.round(fontSize * 0.45));
+          ctx.restore();
+        }
+
+        const dataUrl = c.toDataURL('image/jpeg', 0.84);
+        return { dataUrl, base64: dataUrl.split(',')[1] || '' };
+      }
+
+      function setAttachedPhotoFromDataUrl(rawDataUrl, stampHud = true) {
+        const img = new Image();
+        img.onload = () => {
+          const sensorSummary = formatSensorSummary(liveSensor);
+          const comp = renderCompositePhoto(img, [], stampHud, sensorSummary);
+          const codeSlug = (selectedCopyCode || (selectedPart ? selectedPart.code : 'part')).replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 32);
+          const stampSlug = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          attachedPhoto = {
+            img,
+            rawDataUrl,
+            finalDataUrl: comp.dataUrl,
+            base64: comp.base64,
+            fileName: `115pepper_${codeSlug}_${stampSlug}.jpg`,
+            sensorSummary,
+            strokes: [],
+            stampHud
+          };
+          if (pickPhotoThumb) pickPhotoThumb.src = comp.dataUrl;
+          if (pickPhotoSensor) pickPhotoSensor.textContent = sensorSummary || 'Photo attached (sensors unavailable)';
+          if (pickPhotoPreviewWrap) pickPhotoPreviewWrap.classList.remove('hidden');
+        };
+        img.src = rawDataUrl;
+      }
+
+      async function openLiveCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          if (pickFileInput) pickFileInput.click();
+          return;
+        }
+        await startSensors();
+        if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: camFacingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          camVideo.srcObject = camStream;
+          camModal.classList.remove('hidden');
+        } catch (err) {
+          stopSensors();
+          if (pickFileInput) pickFileInput.click();
+        }
+      }
+
+      function closeLiveCamera() {
+        if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+        if (camVideo) camVideo.srcObject = null;
+        if (camModal) camModal.classList.add('hidden');
+        stopSensors();
+      }
+
+      let peTool = 'highlight';
+      let peStrokes = [];
+      let peActiveStroke = null;
+
+      function redrawPeCanvas() {
+        if (!attachedPhoto || !attachedPhoto.img) return;
+        const img = attachedPhoto.img;
+        const maxW = 1200;
+        const scale = Math.min(1, maxW / (img.naturalWidth || img.width));
+        const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
+        const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
+        if (peCanvas.width !== w || peCanvas.height !== h) { peCanvas.width = w; peCanvas.height = h; }
+        const ctx = peCanvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const all = peActiveStroke ? [...peStrokes, peActiveStroke] : peStrokes;
+        for (const st of all) {
+          if (!st.pts || st.pts.length < 2) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          if (st.tool === 'mask') {
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.lineWidth = Math.max(18, w * 0.032);
+          } else {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = Math.max(6, w * 0.01);
+          }
+          ctx.beginPath();
+          ctx.moveTo(st.pts[0][0] * w, st.pts[0][1] * h);
+          for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i][0] * w, st.pts[i][1] * h);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function setPeTool(tool) {
+        peTool = tool;
+        if (peToolHighlight) peToolHighlight.className = tool === 'highlight' ? 'px-2.5 py-1.5 rounded-lg bg-sky-500 text-white font-semibold' : 'px-2.5 py-1.5 rounded-lg bg-white/15 text-white font-medium';
+        if (peToolMask) peToolMask.className = tool === 'mask' ? 'px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-semibold' : 'px-2.5 py-1.5 rounded-lg bg-white/15 text-white font-medium';
+      }
+
+      if (pickCamBtn) pickCamBtn.addEventListener('click', (e) => { e.stopPropagation(); openLiveCamera(); });
+      if (pickFileBtn) pickFileBtn.addEventListener('click', (e) => { e.stopPropagation(); startSensors(); if (pickFileInput) pickFileInput.click(); });
+      if (pickFileInput) {
+        pickFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) { stopSensors(); return; }
+          const reader = new FileReader();
+          reader.onload = () => {
+            setAttachedPhotoFromDataUrl(reader.result, true);
+            setTimeout(stopSensors, 1200);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      if (pickPhotoClearBtn) pickPhotoClearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearAttachedPhoto(); });
+      if (pickPhotoEditBtn) {
+        pickPhotoEditBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!attachedPhoto) return;
+          peStrokes = attachedPhoto.strokes.map(s => ({ tool: s.tool, pts: s.pts.slice() }));
+          if (peStampChk) peStampChk.checked = attachedPhoto.stampHud;
+          if (peSensorBar) peSensorBar.textContent = attachedPhoto.sensorSummary || 'No GPS/Orientation sensor data';
+          setPeTool('highlight');
+          photoEditModal.classList.remove('hidden');
+          redrawPeCanvas();
+        });
+      }
+
+      if (camCloseBtn) camCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); closeLiveCamera(); });
+      if (camFlipBtn) {
+        camFlipBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          camFacingMode = camFacingMode === 'environment' ? 'user' : 'environment';
+          openLiveCamera();
+        });
+      }
+      if (camSnapBtn) {
+        camSnapBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!camVideo || !camVideo.videoWidth) return;
+          const c = document.createElement('canvas');
+          c.width = camVideo.videoWidth; c.height = camVideo.videoHeight;
+          c.getContext('2d').drawImage(camVideo, 0, 0, c.width, c.height);
+          const rawUrl = c.toDataURL('image/jpeg', 0.92);
+          const stamp = camStampChk ? camStampChk.checked : true;
+          closeLiveCamera();
+          setAttachedPhotoFromDataUrl(rawUrl, stamp);
+        });
+      }
+
+      if (peToolHighlight) peToolHighlight.addEventListener('click', (e) => { e.stopPropagation(); setPeTool('highlight'); });
+      if (peToolMask) peToolMask.addEventListener('click', (e) => { e.stopPropagation(); setPeTool('mask'); });
+      if (peUndoBtn) peUndoBtn.addEventListener('click', (e) => { e.stopPropagation(); peStrokes.pop(); redrawPeCanvas(); });
+      if (peClearBtn) peClearBtn.addEventListener('click', (e) => { e.stopPropagation(); peStrokes = []; redrawPeCanvas(); });
+      if (peCancelBtn) peCancelBtn.addEventListener('click', (e) => { e.stopPropagation(); photoEditModal.classList.add('hidden'); });
+      if (peDoneBtn) {
+        peDoneBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!attachedPhoto) { photoEditModal.classList.add('hidden'); return; }
+          const stamp = peStampChk ? peStampChk.checked : true;
+          const comp = renderCompositePhoto(attachedPhoto.img, peStrokes, stamp, attachedPhoto.sensorSummary);
+          attachedPhoto.strokes = peStrokes.map(s => ({ tool: s.tool, pts: s.pts.slice() }));
+          attachedPhoto.stampHud = stamp;
+          attachedPhoto.finalDataUrl = comp.dataUrl;
+          attachedPhoto.base64 = comp.base64;
+          if (pickPhotoThumb) pickPhotoThumb.src = comp.dataUrl;
+          photoEditModal.classList.add('hidden');
+        });
+      }
+      if (peCanvas) {
+        const peNormPt = (ev) => {
+          const r = peCanvas.getBoundingClientRect();
+          return [Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))), Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)))];
+        };
+        peCanvas.addEventListener('pointerdown', (ev) => {
+          ev.stopPropagation();
+          peCanvas.setPointerCapture(ev.pointerId);
+          peActiveStroke = { tool: peTool, pts: [peNormPt(ev)] };
+          redrawPeCanvas();
+        });
+        peCanvas.addEventListener('pointermove', (ev) => {
+          if (!peActiveStroke) return;
+          ev.stopPropagation();
+          peActiveStroke.pts.push(peNormPt(ev));
+          redrawPeCanvas();
+        });
+        const endPeStroke = (ev) => {
+          if (!peActiveStroke) return;
+          ev.stopPropagation();
+          if (peActiveStroke.pts.length >= 2) peStrokes.push(peActiveStroke);
+          peActiveStroke = null;
+          redrawPeCanvas();
+        };
+        peCanvas.addEventListener('pointerup', endPeStroke);
+        peCanvas.addEventListener('pointercancel', endPeStroke);
+      }
+
       function showPickedPart(hit) {
         if (!isEditor() || !hit || !hit.part) return;
         const part = hit.part;
         selectedPart = part;
+        clearAttachedPhoto();
         const isFloorLike = /FLOOR|DECK|STOOP|STAIRS|WALKWAY|PATIO|GROUND|TERRAIN|DRIVEWAY|PARKING|CARPORT/i.test(part.code);
         let displayCode = part.code;
         if (isFloorLike && hit.point) {
@@ -5226,9 +5689,10 @@
 
       async function savePickNote() {
         if (!isEditor()) return;
-        const note = (pickNoteInput.value || '').trim();
+        const rawNote = (pickNoteInput.value || '').trim();
+        const note = rawNote || (attachedPhoto ? 'Photo reference attached' : '');
         if (!note) {
-          pickSaveStatus.textContent = 'Please enter a change note first.';
+          pickSaveStatus.textContent = 'Please enter a change note or attach a photo first.';
           pickSaveStatus.className = 'text-[11px] font-medium text-amber-400';
           pickSaveStatus.classList.remove('hidden');
           pickNoteInput.focus();
@@ -5236,6 +5700,7 @@
         }
         const reqTs = formatNowPT(new Date());
         const ctx = currentPickCtx || buildCurrentViewContext(selectedHitPoint);
+        const sensorInfo = attachedPhoto && attachedPhoto.sensorSummary ? ` | ${attachedPhoto.sensorSummary}` : '';
         const entry = {
           id: '',
           requestedAt: reqTs,
@@ -5244,26 +5709,32 @@
           elementLabel: pickLabelEl.textContent || (selectedPart ? selectedPart.label : ''),
           category: selectedNoteCategory || 'Note',
           note: note,
-          viewContext: ctx.summary,
+          viewContext: ctx.summary + sensorInfo,
           status: 'Pending',
           implementedAt: '',
           commit: '',
-          pin: selectedHitPoint || null
+          pin: selectedHitPoint || null,
+          photoUrl: ''
         };
+        const webhookPayload = attachedPhoto
+          ? { ...entry, photoBase64: attachedPhoto.base64, photoName: attachedPhoto.fileName }
+          : entry;
 
         pickSaveBtn.disabled = true;
-        pickSaveBtn.textContent = 'Saving...';
+        pickSaveBtn.textContent = attachedPhoto ? 'Uploading...' : 'Saving...';
         try {
           if (getWebhookUrl()) {
-            const resp = await postToSheetWebhook(entry);
+            const resp = await postToSheetWebhook(webhookPayload);
             if (resp && resp.ok) {
               entry.id = resp.id || '';
               entry.submittedBy = resp.submittedBy || currentAuth.name;
+              entry.photoUrl = resp.photoUrl || '';
               const cache = getSheetCache();
               cache.push(entry);
               setSheetCache(cache);
               pickNoteInput.value = '';
-              pickSaveStatus.textContent = `Saved ${entry.id || ''} to Google Sheet as ${entry.submittedBy}!`;
+              clearAttachedPhoto();
+              pickSaveStatus.textContent = `Saved ${entry.id || ''}${entry.photoUrl ? ' + Photo' : ''} to Google Sheet as ${entry.submittedBy}!`;
               pickSaveStatus.className = 'text-[11px] font-medium text-emerald-400';
               pickSaveStatus.classList.remove('hidden');
               refreshBadgesAndPins();
@@ -5280,9 +5751,14 @@
         // Queue locally so zero notes are lost offline or before webhook link
         const queue = getLocalQueue();
         entry.id = `LOCAL-${String(queue.length + 1).padStart(3, '0')}`;
+        if (attachedPhoto && attachedPhoto.base64 && attachedPhoto.base64.length < 400000) {
+          entry.photoBase64 = attachedPhoto.base64;
+          entry.photoName = attachedPhoto.fileName;
+        }
         queue.push(entry);
         setLocalQueue(queue);
         pickNoteInput.value = '';
+        clearAttachedPhoto();
         pickSaveStatus.textContent = getWebhookUrl()
           ? `Offline: queued (${entry.id}) — syncs when Sheet is reachable.`
           : `Saved to queue (${entry.id}) as ${entry.submittedBy}. Open Log / Sync to link Sheet.`;
@@ -5292,7 +5768,7 @@
       }
 
       // Stop canvas drags/keys from intercepting UI clicks or typing in #pick-toast / modals
-      [pickToast, changelogModal, authModal].forEach((el) => {
+      [pickToast, changelogModal, authModal, camModal, photoEditModal].forEach((el) => {
         if (!el) return;
         el.addEventListener('pointerdown', (e) => e.stopPropagation());
         el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
