@@ -59,6 +59,16 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
+    #pick-toast {
+      background: rgba(13, 27, 34, 0.94);
+    }
+    #pick-code, #pick-open-log-btn {
+      color: #7dd3fc;
+    }
+    #pick-note-input {
+      background: #10212a;
+      color: #f8fafc;
+    }
     .hud-text-btn {
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
       background: transparent;
@@ -129,8 +139,12 @@
   <div id="app-root">
     <canvas id="glcanvas"></canvas>
 
-    <!-- Top-Right: Single-line boxless Outside/Inside toggle, Original/Remodel cycle, Fullscreen icon (same in fullscreen & normal) -->
+    <!-- 3D Change Pin Overlay (Editors Only) -->
+    <div id="pin-layer" class="hidden absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
+
+    <!-- Top-Right: Role badge, single-line boxless Outside/Inside toggle, Original/Remodel cycle, Fullscreen icon -->
     <div class="absolute top-2.5 right-3 z-40 pointer-events-auto flex items-center gap-3 text-xs font-semibold text-[var(--foreground)]">
+      <button id="hud-role-btn" class="hidden hud-text-btn hover:opacity-80 transition text-[11px] px-1.5 py-0.5 rounded bg-black/25 border border-white/15" title="Active Role">Role</button>
       <button id="view-toggle" class="hud-text-btn hover:opacity-80 transition">Outside</button>
       <button id="btn-cabinets-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle East Kitchen Pantry Cabinets">Cabinets</button>
       <button id="btn-stove-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle Kitchen Stove Partition Wall & Metal Hood">Stove</button>
@@ -282,21 +296,63 @@
 
         <div class="w95-sep"></div>
         <div class="w95-item" data-action="permit-table">Permit Options Table...</div>
+
+        <!-- Editor-only Feedback & Google Sheet Change Log Tools (hidden for Visitors) -->
+        <div id="w95-editor-section" class="hidden">
+          <div class="w95-sep"></div>
+          <div class="w95-item w95-parent">
+            <span>Editor Change Log</span><span>▶</span>
+            <div class="w95-menu w95-sub" style="min-width: 220px;">
+              <div class="w95-item font-semibold" data-action="open-changelog">View Change Log &amp; Notes... <span id="w95-pending-badge" class="hidden ml-1 text-[10px] px-1 rounded bg-amber-400 text-black font-bold">0</span></div>
+              <label class="w95-item" style="justify-content: flex-start;">
+                <input id="toggle-pins" type="checkbox" checked />
+                <span>Show 3D Change Pins</span>
+              </label>
+              <div class="w95-sep"></div>
+              <div class="w95-item" data-action="open-sheet">Google Sheet — Change Log ↗</div>
+              <div class="w95-item" data-action="open-sync-settings">Sheet Webhook Setup...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="w95-sep"></div>
+        <div class="w95-item" data-action="switch-user"><span id="w95-switch-label">Switch Code / Lock...</span></div>
       </div>
     </div>
 
-    <!-- Long-Press Element Inspector Toast -->
-    <div id="pick-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-auto glass-panel bg-[var(--card)]/95 border border-[var(--primary)] rounded-xl px-3.5 py-2 shadow-xl flex items-center gap-3 text-xs max-w-[92vw]">
-      <div class="flex flex-col min-w-0">
-        <div class="flex items-center gap-2">
-          <span id="pick-code" class="font-mono font-bold text-[var(--primary)] tracking-wide">CODE</span>
-          <span id="pick-copied" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-semibold">Copied!</span>
+    <!-- Long-Press Element Inspector & Change Note Toast (Editors Only) -->
+    <div id="pick-toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-40 pointer-events-auto glass-panel bg-[var(--card)]/95 border border-[var(--primary)] rounded-xl px-3.5 py-2.5 shadow-2xl flex flex-col gap-2 text-xs w-[92vw] max-w-md">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="pick-code" class="font-mono font-bold text-[var(--primary)] tracking-wide break-all">CODE</span>
+            <span id="pick-copied" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-semibold">Copied!</span>
+          </div>
+          <span id="pick-label" class="text-[11px] text-[var(--muted-foreground)] truncate">Element description</span>
         </div>
-        <span id="pick-label" class="text-[11px] text-[var(--muted-foreground)] truncate">Element description</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="pick-copy-btn" class="px-2 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 transition">Copy</button>
+          <button id="pick-close-btn" title="Clear selection" class="px-1.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 transition">✕</button>
+        </div>
       </div>
-      <div class="flex items-center gap-1 shrink-0">
-        <button id="pick-copy-btn" class="px-2 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium hover:opacity-90 transition">Copy</button>
-        <button id="pick-close-btn" title="Clear selection" class="px-1.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 transition">✕</button>
+      <div id="pick-note-section" class="border-t border-[var(--border)]/70 pt-2 flex flex-col gap-1.5">
+        <div id="pick-cat-bar" class="flex flex-wrap gap-1">
+          <button type="button" data-cat="Wall/Roof" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Wall/Roof</button>
+          <button type="button" data-cat="Door/Window" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Door/Win</button>
+          <button type="button" data-cat="Kitchen/Bath" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Kitchen/Bath</button>
+          <button type="button" data-cat="Lot/Exterior" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Lot/Ext</button>
+          <button type="button" data-cat="Remodel/Plan" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">Remodel</button>
+          <button type="button" data-cat="UI/Controls" class="pick-cat-btn px-2 py-0.5 rounded-full text-[10px] font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">UI/Bug</button>
+        </div>
+        <textarea id="pick-note-input" rows="2" placeholder="Enter requested change or note for the Google Sheet..." class="w-full rounded-lg bg-[var(--background)]/90 border border-[var(--border)] px-2.5 py-1.5 text-xs text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)] resize-none select-text"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="pick-editor-meta" class="text-[10px] text-[var(--muted-foreground)] truncate">Editor</span>
+            <button id="pick-open-log-btn" type="button" class="text-[10px] text-[var(--primary)] hover:underline shrink-0">Log / Sync</button>
+          </div>
+          <button id="pick-save-btn" type="button" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 transition shrink-0">Save to Sheet</button>
+        </div>
+        <div id="pick-save-status" class="hidden text-[11px] font-medium"></div>
       </div>
     </div>
 
@@ -408,6 +464,88 @@
           <button id="compare-next-btn" title="Next Comparison" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white border border-white/20 flex items-center justify-center text-xl font-bold shadow-lg transition">›</button>
           <div id="plan-compare-caption" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 max-w-[92%] px-3 py-1.5 rounded-full bg-black/75 text-white text-[11px] backdrop-blur-sm pointer-events-none truncate"></div>
         </div>
+      </div>
+    </div>
+
+    <!-- Editor-Only Change Log & Google Sheet Webhook Modal -->
+    <div id="changelog-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold text-[var(--foreground)]">115 Pepper Ave — Architectural Change Log &amp; Sync</div>
+            <div id="changelog-sub" class="text-[11px] text-[var(--muted-foreground)]">Role-protected change tracking &amp; Google Sheet queue</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button id="cl-refresh-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">↻ Refresh Sheet</button>
+            <button id="cl-sync-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-black font-semibold hover:opacity-90">Sync Queued (<span id="cl-sync-count">0</span>)</button>
+            <button id="cl-export-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Export CSV</button>
+            <a id="cl-sheet-link" href="https://docs.google.com/spreadsheets/d/1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE/edit" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-medium hover:bg-emerald-600/30">Open Sheet ↗</a>
+            <button id="cl-setup-toggle-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Webhook Setup</button>
+            <button id="cl-close-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-85">✕ Close</button>
+          </div>
+        </div>
+
+        <!-- Change Log Filter & Rows View -->
+        <div id="cl-list-pane" class="flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 py-2 border-b border-[var(--border)]/70 flex flex-wrap items-center justify-between gap-2 bg-[var(--background)]/40 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-cl-filter="all" class="cl-filter-btn px-2.5 py-1 rounded-full font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">All</button>
+              <button data-cl-filter="Pending" class="cl-filter-btn px-2.5 py-1 rounded-full font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Pending</button>
+              <button data-cl-filter="Implemented" class="cl-filter-btn px-2.5 py-1 rounded-full font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Implemented</button>
+              <button data-cl-filter="local" class="cl-filter-btn px-2.5 py-1 rounded-full font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">Queued Locally</button>
+            </div>
+            <div id="cl-stats" class="text-[11px] text-[var(--muted-foreground)]">Loading entries...</div>
+          </div>
+          <div id="cl-rows-container" class="flex-1 overflow-auto p-3 space-y-2 select-text"></div>
+        </div>
+
+        <!-- Google Apps Script Webhook Setup Pane -->
+        <div id="cl-setup-pane" class="hidden flex-1 overflow-auto p-4 space-y-4 select-text">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5 space-y-2.5">
+            <div class="font-semibold text-sm text-[var(--foreground)]">Connect Live Google Sheet Sync (One-Time Setup)</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Because this viewer is hosted statically on GitHub Pages, saving new long-press notes directly to your Google Sheet uses a private Google Apps Script Web App bound to your spreadsheet. Your browser validates your editor passcode and keeps offline/pending notes safely queued locally until synced.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs text-[var(--foreground)] font-mono focus:outline-none focus:border-[var(--primary)]" />
+              <button id="webhook-save-btn" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 shrink-0">Save &amp; Test</button>
+              <button id="webhook-copy-share-btn" class="px-3 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90 shrink-0">Copy Jess Sync Link</button>
+            </div>
+            <div id="webhook-status" class="text-[11px] text-[var(--muted-foreground)]"></div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-semibold text-[var(--foreground)]">Apps Script (Code.gs) — Paste in Sheet → Extensions → Apps Script</div>
+              <button id="webhook-copy-gs-btn" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Copy Code.gs</button>
+            </div>
+            <ol class="list-decimal list-inside text-[11px] text-[var(--muted-foreground)] space-y-1">
+              <li>Open the <a href="https://docs.google.com/spreadsheets/d/1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE/edit" target="_blank" rel="noopener" class="text-[var(--primary)] underline">115 Pepper Ave Change Log Sheet ↗</a> (or see its <b>Apps Script Setup</b> tab).</li>
+              <li>Click <b>Extensions → Apps Script</b>, paste the script below, and save.</li>
+              <li>Click <b>Deploy → New deployment → Web app</b> (Execute as: <b>Me</b>, Who has access: <b>Anyone</b>).</li>
+              <li>Paste the generated <code>/exec</code> URL above and click <b>Save &amp; Test</b> (then optionally share the Jess Sync Link with Jess).</li>
+            </ol>
+            <pre id="webhook-code-preview" class="rounded-lg bg-black/50 border border-[var(--border)] p-3 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-64"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Passcode Access Gate Modal (Blocks Interaction Until Editor or Visitor Code Entered) -->
+    <div id="auth-modal" class="fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto">
+      <div class="w-full max-w-sm rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="text-base font-bold text-[var(--foreground)] tracking-tight">115 Pepper Ave — 3D Model</div>
+          <p class="text-xs text-[var(--muted-foreground)]">Enter your 6-digit access code to view the property model.</p>
+        </div>
+        <form id="auth-form" class="space-y-3" autocomplete="off">
+          <div class="relative flex items-center">
+            <input id="auth-code-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" class="w-full rounded-xl bg-[var(--background)] border border-[var(--border)] px-3.5 py-2.5 pr-16 text-base tracking-[0.3em] font-mono text-center text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] select-text" />
+            <button id="auth-eye-btn" type="button" class="absolute right-2.5 text-[11px] px-2 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85">Show</button>
+          </div>
+          <div id="auth-error" class="hidden text-xs text-rose-400 font-medium text-center">Invalid access code. Please try again.</div>
+          <button id="auth-submit-btn" type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition">Unlock</button>
+        </form>
       </div>
     </div>
   </div>
@@ -4084,6 +4222,7 @@
           gl.disableVertexAttribArray(locLPos);
         }
 
+        if (typeof updatePinOverlay === 'function') updatePinOverlay(mvp);
         requestAnimationFrame(render);
       }
       requestAnimationFrame(render);
@@ -4239,20 +4378,676 @@
         return null;
       }
 
-      let selectedCopyCode = '';
-      function showPickedPart(hit) {
-        if (!hit || !hit.part) return;
-        const part = hit.part;
-        selectedPart = part;
-        const isFloorLike = /FLOOR|DECK|STOOP|STAIRS|WALKWAY|PATIO|GROUND|TERRAIN|DRIVEWAY|PARKING|CARPORT/i.test(part.code);
-        let displayCode = part.code;
-        if (isFloorLike && hit.point) {
-          const [hx, hy, hz] = hit.point;
-          displayCode = `${part.code} (X=${hx.toFixed(1)}, Y=${hy.toFixed(1)}, Z=${hz.toFixed(1)})`;
+      // =========================================================================
+      // 7C. ACCESS ROLES (RAUL / JESS / VISITOR), CHANGE NOTES & GOOGLE SHEET SYNC
+      // =========================================================================
+      const CHANGE_SHEET_ID = '1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE';
+      const CHANGE_SHEET_URL = `https://docs.google.com/spreadsheets/d/${CHANGE_SHEET_ID}/edit`;
+      const LIVE_APP_BASE_URL = 'https://raulsananes.github.io/115pepper/';
+      const AUTH_STORAGE_KEY = 'pepper_auth_v1';
+      const QUEUE_STORAGE_KEY = 'pepper_changelog_queue_v1';
+      const CACHE_STORAGE_KEY = 'pepper_sheet_cache_v1';
+      const WEBHOOK_STORAGE_KEY = 'pepper_webhook_url_v1';
+      const PINS_PREF_KEY = 'pepper_show_pins_v1';
+
+      const ROLE_HASHES = {
+        '8540ef429a47de3733d2005bf0a703bc771a48838070724b8af9695cc614d3b3': { role: 'editor', name: 'Raul' },
+        '3e1c7acc5b2822f499fd36933f93d05c6f8fdec7f110394c151aa7cda1263b93': { role: 'editor', name: 'Jess' },
+        '3fd29d6a3624599d0ebd6f904b2704d60a8afc75fa83760a6067c9ff0583c778': { role: 'visitor', name: 'Visitor' }
+      };
+
+      function sha256Hex(str) {
+        const bytes = new TextEncoder().encode(str);
+        const K = new Uint32Array([
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ]);
+        const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+        const padLen = ((bytes.length + 9 + 63) >> 6) << 6;
+        const buf = new Uint8Array(padLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        const bitLenHi = Math.floor((bytes.length * 8) / 0x100000000);
+        const bitLenLo = (bytes.length * 8) >>> 0;
+        const dv = new DataView(buf.buffer);
+        dv.setUint32(padLen - 8, bitLenHi, false);
+        dv.setUint32(padLen - 4, bitLenLo, false);
+        const W = new Uint32Array(64);
+        const rotr = (v, n) => (v >>> n) | (v << (32 - n));
+        for (let i = 0; i < padLen; i += 64) {
+          for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4, false);
+          for (let t = 16; t < 64; t++) {
+            const s0 = rotr(W[t-15], 7) ^ rotr(W[t-15], 18) ^ (W[t-15] >>> 3);
+            const s1 = rotr(W[t-2], 17) ^ rotr(W[t-2], 19) ^ (W[t-2] >>> 10);
+            W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+            const ch = (e & f) ^ ((~e) & g);
+            const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
+            const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + temp1) >>> 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+          }
+          H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+          H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
         }
+        return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+      }
+
+      const CODE_GS_TEMPLATE = [
+        "const EDITOR_HASHES = {",
+        "  '8540ef429a47de3733d2005bf0a703bc771a48838070724b8af9695cc614d3b3': 'Raul',",
+        "  '3e1c7acc5b2822f499fd36933f93d05c6f8fdec7f110394c151aa7cda1263b93': 'Jess'",
+        "};",
+        "function _resolveEditor(code) {",
+        "  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, '115pepper-v1:' + String(code || '').trim(), Utilities.Charset.UTF_8);",
+        "  const hex = raw.map(function(b) { return ('0' + (b < 0 ? b + 256 : b).toString(16)).slice(-2); }).join('');",
+        "  return EDITOR_HASHES[hex] || '';",
+        "}",
+        "function _jsonOut(obj) {",
+        "  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);",
+        "}",
+        "function _formatPT(d) {",
+        "  return Utilities.formatDate(d || new Date(), 'America/Los_Angeles', 'yyyy-MM-dd HH:mm:ss') + ' PT';",
+        "}",
+        "function doGet(e) {",
+        "  const who = _resolveEditor(e && e.parameter && e.parameter.code);",
+        "  if (!who) return _jsonOut({ ok: false, error: 'Unauthorized: editor passcode required' });",
+        "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  const sheet = ss.getSheetByName('Change Log') || ss.getSheets()[0];",
+        "  const values = sheet.getDataRange().getValues();",
+        "  const rows = [];",
+        "  for (let i = 1; i < values.length; i++) {",
+        "    const r = values[i];",
+        "    if (!r[0] && !r[6]) continue;",
+        "    rows.push({ id: String(r[0]||''), requestedAt: String(r[1]||''), submittedBy: String(r[2]||''), targetCode: String(r[3]||''), elementLabel: String(r[4]||''), category: String(r[5]||''), note: String(r[6]||''), viewContext: String(r[7]||''), status: String(r[8]||'Pending'), implementedAt: String(r[9]||''), commit: String(r[10]||'') });",
+        "  }",
+        "  return _jsonOut({ ok: true, editor: who, rows: rows });",
+        "}",
+        "function doPost(e) {",
+        "  let req = {};",
+        "  try { req = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return _jsonOut({ ok: false, error: 'Invalid JSON' }); }",
+        "  const who = _resolveEditor(req.code);",
+        "  if (!who) return _jsonOut({ ok: false, error: 'Unauthorized: only editor codes may submit changes' });",
+        "  if (req.action === 'ping') return _jsonOut({ ok: true, editor: who, message: 'Connected to 115 Pepper Ave Change Log' });",
+        "  const note = String(req.note || '').trim();",
+        "  if (!note) return _jsonOut({ ok: false, error: 'Note text is required' });",
+        "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+        "  const sheet = ss.getSheetByName('Change Log') || ss.getSheets()[0];",
+        "  const lock = LockService.getScriptLock();",
+        "  lock.waitLock(10000);",
+        "  try {",
+        "    const lastRow = sheet.getLastRow();",
+        "    const reqTs = String(req.requestedAt || _formatPT(new Date()));",
+        "    const tgt = String(req.targetCode || '');",
+        "    if (lastRow >= 2) {",
+        "      const checkStart = Math.max(2, lastRow - 25);",
+        "      const recent = sheet.getRange(checkStart, 1, lastRow - checkStart + 1, 7).getValues();",
+        "      for (let i = recent.length - 1; i >= 0; i--) {",
+        "        if (String(recent[i][1]) === reqTs && String(recent[i][2]) === who && String(recent[i][3]) === tgt && String(recent[i][6]) === note) {",
+        "          return _jsonOut({ ok: true, id: String(recent[i][0]), submittedBy: who, requestedAt: reqTs, status: 'Pending', dedup: true });",
+        "        }",
+        "      }",
+        "    }",
+        "    let nextNum = Math.max(1, lastRow);",
+        "    if (lastRow >= 2) {",
+        "      const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();",
+        "      for (let i = 0; i < ids.length; i++) { const m = String(ids[i][0]||'').match(/(\\d+)/); if (m) nextNum = Math.max(nextNum, parseInt(m[1],10)+1); }",
+        "    }",
+        "    const id = 'CHG-' + ('000' + nextNum).slice(-3);",
+        "    sheet.appendRow([id, reqTs, who, tgt, String(req.elementLabel||''), String(req.category||'Note'), note, String(req.viewContext||''), 'Pending', '', '']);",
+        "    return _jsonOut({ ok: true, id: id, submittedBy: who, requestedAt: reqTs, status: 'Pending' });",
+        "  } finally { lock.releaseLock(); }",
+        "}"
+      ].join("\n");
+
+      let currentAuth = null; // { role: 'editor'|'visitor', name: 'Raul'|'Jess'|'Visitor', code?: string }
+      const isEditor = () => !!(currentAuth && currentAuth.role === 'editor');
+      let showChangePins = localStorage.getItem(PINS_PREF_KEY) !== '0';
+
+      const pinLayerEl = document.getElementById('pin-layer');
+      const hudRoleBtn = document.getElementById('hud-role-btn');
+      const w95EditorSection = document.getElementById('w95-editor-section');
+      const w95SwitchLabel = document.getElementById('w95-switch-label');
+      const w95PendingBadge = document.getElementById('w95-pending-badge');
+      const togglePinsEl = document.getElementById('toggle-pins');
+      const authModal = document.getElementById('auth-modal');
+      const authForm = document.getElementById('auth-form');
+      const authCodeInput = document.getElementById('auth-code-input');
+      const authEyeBtn = document.getElementById('auth-eye-btn');
+      const authErrorEl = document.getElementById('auth-error');
+
+      const pickNoteSection = document.getElementById('pick-note-section');
+      const pickNoteInput = document.getElementById('pick-note-input');
+      const pickSaveBtn = document.getElementById('pick-save-btn');
+      const pickSaveStatus = document.getElementById('pick-save-status');
+      const pickEditorMeta = document.getElementById('pick-editor-meta');
+      const pickOpenLogBtn = document.getElementById('pick-open-log-btn');
+      const pickCatBtns = [...document.querySelectorAll('.pick-cat-btn')];
+
+      const changelogModal = document.getElementById('changelog-modal');
+      const clListPane = document.getElementById('cl-list-pane');
+      const clSetupPane = document.getElementById('cl-setup-pane');
+      const clSetupToggleBtn = document.getElementById('cl-setup-toggle-btn');
+      const clRowsContainer = document.getElementById('cl-rows-container');
+      const clStatsEl = document.getElementById('cl-stats');
+      const clSyncBtn = document.getElementById('cl-sync-btn');
+      const clSyncCount = document.getElementById('cl-sync-count');
+      const webhookUrlInput = document.getElementById('webhook-url-input');
+      const webhookStatusEl = document.getElementById('webhook-status');
+      const webhookCodePreview = document.getElementById('webhook-code-preview');
+      if (webhookCodePreview) webhookCodePreview.textContent = CODE_GS_TEMPLATE;
+
+      function readJsonStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function writeJsonStorage(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+      function getWebhookUrl() {
+        try { return (localStorage.getItem(WEBHOOK_STORAGE_KEY) || '').trim(); } catch (e) { return ''; }
+      }
+      function formatNowPT(d = new Date()) {
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Los_Angeles',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+          }).formatToParts(d);
+          const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+          const hh = get('hour') === '24' ? '00' : get('hour');
+          return `${get('year')}-${get('month')}-${get('day')} ${hh}:${get('minute')}:${get('second')} PT`;
+        } catch (e) {
+          return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+        }
+      }
+
+      let selectedCopyCode = '';
+      let selectedHitPoint = null;
+      let selectedNoteCategory = 'Wall/Roof';
+      let currentPickCtx = null;
+      let clFilterMode = 'all';
+      let renderedPins = [];
+      let pinEls = new Map();
+      let lastPinPosCache = new Map();
+
+      function inferCategoryFromCode(code, label = '') {
+        const s = `${code || ''} ${label || ''}`.toUpperCase();
+        if (/MENU|PLAN|UI|VIEWER|HUD|STYLES|TOGGLE/.test(s)) return 'UI/Controls';
+        if (/REMODEL|FOYER-ROOF|ENTRY-WALL-NORTH|HALFBATH/.test(s)) return 'Remodel/Plan';
+        if (/KITCHEN|COUNTER|STOVE|FRIDGE|ISLAND|SINK|MBATH|LBATH|VANITY|TOILET|CABINET/.test(s)) return 'Kitchen/Bath';
+        if (/DOOR|WIN|SKYLIGHT|GLASS/.test(s)) return 'Door/Window';
+        if (/CARPORT|GUEST|LOT|GROUND|TERRAIN|FENCE|DRIVEWAY|PARKING|DECK|PATIO|RETAINING/.test(s)) return 'Lot/Exterior';
+        return 'Wall/Roof';
+      }
+
+      function setPickCategory(cat) {
+        selectedNoteCategory = cat || 'Wall/Roof';
+        pickCatBtns.forEach((b) => {
+          const active = b.dataset.cat === selectedNoteCategory;
+          b.style.background = active ? 'var(--primary)' : 'var(--secondary)';
+          b.style.color = active ? 'var(--primary-foreground)' : 'var(--secondary-foreground)';
+          b.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+        });
+      }
+      pickCatBtns.forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); setPickCategory(b.dataset.cat); });
+      });
+
+      function buildCurrentViewContext(hitPoint) {
+        const mode = typeof currentDesignMode !== 'undefined' ? currentDesignMode : 'original';
+        const cab = typeof showCabinets !== 'undefined' && showCabinets ? 1 : 0;
+        const stove = typeof showStoveRemodel !== 'undefined' && showStoveRemodel ? 1 : 0;
+        const view = state.viewMode === 'inside' ? 'inside' : 'exterior';
+        const params = new URLSearchParams();
+        params.set('mode', mode);
+        if (cab) params.set('cab', '1');
+        if (stove) params.set('stove', '1');
+        params.set('view', view);
+        let poseText = '';
+        if (view === 'inside') {
+          const p = camView.fpPos;
+          params.set('fp', `${p[0].toFixed(2)},${p[1].toFixed(2)},${p[2].toFixed(2)},${camView.fpYaw.toFixed(3)},${camView.fpPitch.toFixed(3)},${(camView.fpFov || 72).toFixed(1)}`);
+          poseText = `Inside(${p[0].toFixed(1)},${p[1].toFixed(1)},${p[2].toFixed(1)})`;
+        } else {
+          const t = camView.target;
+          params.set('orbit', `${camView.yaw.toFixed(3)},${camView.pitch.toFixed(3)},${camView.dist.toFixed(2)},${t[0].toFixed(2)},${t[1].toFixed(2)},${t[2].toFixed(2)}`);
+          poseText = `Outside`;
+        }
+        let ptText = '';
+        if (hitPoint && hitPoint.length === 3) {
+          const ptStr = `${hitPoint[0].toFixed(1)},${hitPoint[1].toFixed(1)},${hitPoint[2].toFixed(1)}`;
+          params.set('pin', ptStr);
+          ptText = ` @pt(${ptStr})`;
+        }
+        const deepUrl = `${LIVE_APP_BASE_URL}?${params.toString()}`;
+        const labelMode = ({ original: 'Original', remodelA: 'Entrance A', remodelB: 'Entrance B', remodelC: 'Entrance C', remodelD: 'Entrance D' })[mode] || mode;
+        const summary = `${labelMode}${cab ? ' +Cab' : ''}${stove ? ' +Stove' : ''} · ${poseText}${ptText} | ${deepUrl}`;
+        return { summary, url: deepUrl, labelMode, view };
+      }
+
+      function applyViewFromUrlOrString(str) {
+        if (!str) return false;
+        let query = String(str);
+        const qIdx = query.indexOf('?');
+        if (qIdx >= 0) query = query.slice(qIdx + 1);
+        const pipeIdx = query.indexOf(' ');
+        if (pipeIdx > 0 && !query.includes('=')) return false;
+        const p = new URLSearchParams(query);
+        if (!p.has('mode') && !p.has('view') && !p.has('fp') && !p.has('orbit')) return false;
+        const cabVal = p.get('cab') === '1';
+        const stoveVal = p.get('stove') === '1';
+        if (typeof showCabinets !== 'undefined' && showCabinets !== cabVal) {
+          showCabinets = cabVal;
+          const bc = document.getElementById('btn-cabinets-toggle');
+          if (bc) { bc.textContent = showCabinets ? 'Cabinets ✓' : 'Cabinets'; bc.style.color = showCabinets ? '#93c5fd' : ''; }
+        }
+        if (typeof showStoveRemodel !== 'undefined' && showStoveRemodel !== stoveVal) {
+          showStoveRemodel = stoveVal;
+          const bs = document.getElementById('btn-stove-toggle');
+          if (bs) { bs.textContent = showStoveRemodel ? 'Stove ✓' : 'Stove'; bs.style.color = showStoveRemodel ? '#93c5fd' : ''; }
+        }
+        const m = p.get('mode');
+        if (m && ['original','remodelA','remodelB','remodelC','remodelD'].includes(m) && typeof setDesignMode === 'function') {
+          setDesignMode(m);
+        } else {
+          buildHouse(typeof currentDesignMode !== 'undefined' ? currentDesignMode : 'original');
+        }
+        anim = null;
+        const v = p.get('view');
+        if (v === 'inside' && p.has('fp')) {
+          const nums = p.get('fp').split(',').map(Number);
+          if (nums.length >= 5 && nums.every(Number.isFinite)) {
+            state.viewMode = 'inside';
+            document.getElementById('view-toggle').textContent = 'Inside';
+            state.fpPos = [nums[0], nums[1], nums[2]];
+            state.fpYaw = nums[3];
+            state.fpPitch = nums[4];
+            if (nums[5]) state.fpFov = nums[5];
+            camView.fpPos = [...state.fpPos];
+            camView.fpYaw = state.fpYaw;
+            camView.fpPitch = state.fpPitch;
+            camView.fpFov = state.fpFov;
+          }
+        } else if (p.has('orbit')) {
+          const nums = p.get('orbit').split(',').map(Number);
+          if (nums.length >= 6 && nums.every(Number.isFinite)) {
+            state.viewMode = 'exterior';
+            document.getElementById('view-toggle').textContent = 'Outside';
+            state.yaw = nums[0]; state.pitch = nums[1]; state.dist = nums[2];
+            state.target = [nums[3], nums[4], nums[5]];
+            camView.yaw = state.yaw; camView.pitch = state.pitch; camView.dist = state.dist;
+            camView.target = [...state.target];
+          }
+        }
+        return true;
+      }
+
+      function parsePinFromRow(row) {
+        if (Array.isArray(row.pin) && row.pin.length === 3) return row.pin;
+        const vc = String(row.viewContext || '');
+        const m1 = vc.match(/@pt\(([-\d.]+),([-\d.]+),([-\d.]+)\)/);
+        if (m1) return [parseFloat(m1[1]), parseFloat(m1[2]), parseFloat(m1[3])];
+        const mPin = vc.match(/[?&]pin=([-\d.]+),([-\d.]+),([-\d.]+)/);
+        if (mPin) return [parseFloat(mPin[1]), parseFloat(mPin[2]), parseFloat(mPin[3])];
+        const tc = String(row.targetCode || '');
+        const m2 = tc.match(/X=([-\d.]+),\s*Y=([-\d.]+),\s*Z=([-\d.]+)/i);
+        if (m2) return [parseFloat(m2[1]), parseFloat(m2[2]), parseFloat(m2[3])];
+        return null;
+      }
+
+      function getLocalQueue() { return readJsonStorage(QUEUE_STORAGE_KEY, []); }
+      function setLocalQueue(arr) { writeJsonStorage(QUEUE_STORAGE_KEY, arr); }
+      function getSheetCache() { return readJsonStorage(CACHE_STORAGE_KEY, []); }
+      function setSheetCache(arr) { writeJsonStorage(CACHE_STORAGE_KEY, arr); }
+
+      function getCombinedChangeRows() {
+        const sheetRows = getSheetCache();
+        const queueRows = getLocalQueue();
+        const combined = [...queueRows.map(r => ({ ...r, _isLocalQueue: true })), ...sheetRows];
+        return combined;
+      }
+
+      function refreshBadgesAndPins() {
+        if (!isEditor()) {
+          if (pinLayerEl) { pinLayerEl.classList.add('hidden'); pinLayerEl.innerHTML = ''; }
+          pinEls.clear();
+          renderedPins = [];
+          if (w95PendingBadge) w95PendingBadge.classList.add('hidden');
+          return;
+        }
+        const rows = getCombinedChangeRows();
+        const pendingCount = rows.filter(r => /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue).length;
+        if (w95PendingBadge) {
+          if (pendingCount > 0) {
+            w95PendingBadge.textContent = String(pendingCount);
+            w95PendingBadge.classList.remove('hidden');
+          } else {
+            w95PendingBadge.classList.add('hidden');
+          }
+        }
+        const qCount = getLocalQueue().length;
+        if (clSyncBtn && clSyncCount) {
+          clSyncCount.textContent = String(qCount);
+          clSyncBtn.classList.toggle('hidden', qCount === 0);
+        }
+        // Build active 3D pins (all Pending/local pins + up to 20 Implemented pins that have coordinates)
+        const withCoords = [];
+        let implCount = 0;
+        for (const r of rows) {
+          const pt = parsePinFromRow(r);
+          if (!pt) continue;
+          const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
+          if (!isPend) {
+            if (implCount >= 20) continue;
+            implCount++;
+          }
+          withCoords.push({ row: r, pt, isPend });
+        }
+        renderedPins = withCoords;
+        if (pinLayerEl) {
+          pinLayerEl.classList.toggle('hidden', !showChangePins || renderedPins.length === 0);
+          pinLayerEl.innerHTML = '';
+          pinEls.clear();
+          lastPinPosCache.clear();
+          renderedPins.forEach((p, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto rounded-full shadow-lg border border-white/80 flex items-center justify-center transition-transform hover:scale-125';
+            btn.style.width = '18px';
+            btn.style.height = '18px';
+            btn.style.left = '-100px';
+            btn.style.top = '-100px';
+            btn.style.background = p.isPend ? '#f59e0b' : '#10b981';
+            btn.style.color = '#0f172a';
+            btn.style.fontSize = '10px';
+            btn.style.fontWeight = '700';
+            btn.textContent = p.isPend ? '!' : '✓';
+            btn.title = `[${p.row.status || 'Pending'}] ${p.row.submittedBy || ''}: ${p.row.note || ''}`;
+            btn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (!isEditor()) return;
+              openChangelogModal('all');
+            });
+            pinLayerEl.appendChild(btn);
+            pinEls.set(idx, btn);
+          });
+        }
+      }
+
+      function updatePinOverlay(mvp) {
+        if (!isEditor() || !showChangePins || !pinLayerEl || renderedPins.length === 0) return;
+        const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+        for (let idx = 0; idx < renderedPins.length; idx++) {
+          const el = pinEls.get(idx);
+          if (!el) continue;
+          const [wx, wy, wz] = renderedPins[idx].pt;
+          const cx = mvp[0]*wx + mvp[4]*wy + mvp[8]*wz  + mvp[12];
+          const cy = mvp[1]*wx + mvp[5]*wy + mvp[9]*wz  + mvp[13];
+          const cw = mvp[3]*wx + mvp[7]*wy + mvp[11]*wz + mvp[15];
+          if (cw <= 0.15) {
+            if (el.style.display !== 'none') el.style.display = 'none';
+            continue;
+          }
+          const nx = cx / cw, ny = cy / cw;
+          if (nx < -1.05 || nx > 1.05 || ny < -1.05 || ny > 1.05) {
+            if (el.style.display !== 'none') el.style.display = 'none';
+            continue;
+          }
+          const sx = Math.round((nx * 0.5 + 0.5) * w);
+          const sy = Math.round((0.5 - ny * 0.5) * h);
+          const prev = lastPinPosCache.get(idx);
+          if (el.style.display === 'none') el.style.display = 'flex';
+          if (!prev || Math.abs(prev[0] - sx) >= 1 || Math.abs(prev[1] - sy) >= 1) {
+            el.style.left = `${sx}px`;
+            el.style.top = `${sy}px`;
+            lastPinPosCache.set(idx, [sx, sy]);
+          }
+        }
+      }
+
+      async function postToSheetWebhook(payload) {
+        const url = getWebhookUrl();
+        if (!url) return { ok: false, noWebhook: true, error: 'Webhook URL not configured' };
+        if (!isEditor() || !currentAuth.code) return { ok: false, error: 'Editor authorization required' };
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...payload, code: currentAuth.code })
+        });
+        const text = await res.text();
+        try { return JSON.parse(text); } catch (e) { return { ok: false, error: 'Invalid response from Apps Script' }; }
+      }
+
+      async function refreshFromSheet(silent = false) {
+        if (!isEditor() || !currentAuth.code) return false;
+        const url = getWebhookUrl();
+        if (!url) {
+          if (!silent && clStatsEl) clStatsEl.textContent = `Sheet cached / local queue (${getLocalQueue().length} queued — configure Webhook to sync live)`;
+          refreshBadgesAndPins();
+          renderChangelogRows();
+          return false;
+        }
+        try {
+          if (!silent && clStatsEl) clStatsEl.textContent = 'Syncing with Google Sheet...';
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${sep}code=${encodeURIComponent(currentAuth.code)}`);
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.rows)) {
+            setSheetCache(data.rows);
+            refreshBadgesAndPins();
+            renderChangelogRows();
+            return true;
+          } else {
+            if (!silent && clStatsEl) clStatsEl.textContent = (data && data.error) || 'Failed to read Sheet';
+          }
+        } catch (err) {
+          if (!silent && clStatsEl) clStatsEl.textContent = `Offline / fetch error (${err.message || err})`;
+        }
+        refreshBadgesAndPins();
+        renderChangelogRows();
+        return false;
+      }
+
+      async function syncLocalQueueToSheet() {
+        if (!isEditor()) return;
+        const url = getWebhookUrl();
+        const queue = getLocalQueue();
+        if (!url || queue.length === 0) return;
+        const remaining = [];
+        let pushed = 0;
+        for (const item of queue) {
+          try {
+            const resp = await postToSheetWebhook({
+              requestedAt: item.requestedAt,
+              targetCode: item.targetCode,
+              elementLabel: item.elementLabel,
+              category: item.category,
+              note: item.note,
+              viewContext: item.viewContext
+            });
+            if (resp && resp.ok) {
+              pushed++;
+            } else {
+              remaining.push(item);
+            }
+          } catch (e) {
+            remaining.push(item);
+          }
+        }
+        setLocalQueue(remaining);
+        if (pushed > 0) await refreshFromSheet(true);
+        else refreshBadgesAndPins();
+        renderChangelogRows();
+      }
+
+      function renderChangelogRows() {
+        if (!isEditor() || !clRowsContainer) return;
+        const all = getCombinedChangeRows();
+        const pendingAll = all.filter(r => /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue);
+        const implAll = all.filter(r => /^implemented$/i.test(String(r.status || '')) && !r._isLocalQueue);
+        const localAll = all.filter(r => r._isLocalQueue);
+
+        let filtered = all;
+        if (clFilterMode === 'Pending') filtered = pendingAll;
+        else if (clFilterMode === 'Implemented') filtered = implAll;
+        else if (clFilterMode === 'local') filtered = localAll;
+
+        // Sort Pending / Local Queue newest-first at top, Implemented newest-first below
+        const sorted = [...filtered].sort((a, b) => {
+          const ap = (/pending|queued/i.test(String(a.status || '')) || a._isLocalQueue) ? 0 : 1;
+          const bp = (/pending|queued/i.test(String(b.status || '')) || b._isLocalQueue) ? 0 : 1;
+          if (ap !== bp) return ap - bp;
+          return String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''));
+        });
+
+        if (clStatsEl) {
+          clStatsEl.textContent = `${pendingAll.length} Pending · ${implAll.length} Implemented${localAll.length ? ` · ${localAll.length} Local Queue` : ''}${getWebhookUrl() ? '' : ' · Webhook not linked'}`;
+        }
+        clRowsContainer.innerHTML = '';
+        if (sorted.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-center py-8 text-[var(--muted-foreground)]';
+          empty.textContent = getWebhookUrl() ? 'No entries matching filter. Long-press any part of the 3D model to add a change note.' : 'No local notes yet. Long-press any part of the 3D model to log a note, or link your Webhook Setup to load all 68 historical rows from Google Sheets.';
+          clRowsContainer.appendChild(empty);
+          return;
+        }
+        for (const r of sorted) {
+          const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-[var(--border)] bg-[var(--background)]/65 p-3 flex flex-col gap-1.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center justify-between gap-2';
+          const leftMeta = document.createElement('div');
+          leftMeta.className = 'flex flex-wrap items-center gap-1.5';
+
+          const badge = document.createElement('span');
+          badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${isPend ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'}`;
+          badge.textContent = r._isLocalQueue ? 'Queued Locally' : (r.status || 'Pending');
+          leftMeta.appendChild(badge);
+
+          if (r.id) {
+            const idEl = document.createElement('span');
+            idEl.className = 'font-mono font-bold text-[var(--foreground)]';
+            idEl.textContent = r.id;
+            leftMeta.appendChild(idEl);
+          }
+          const whoEl = document.createElement('span');
+          whoEl.className = 'px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-semibold text-[10px]';
+          whoEl.textContent = r.submittedBy || 'Editor';
+          leftMeta.appendChild(whoEl);
+
+          if (r.category) {
+            const catEl = document.createElement('span');
+            catEl.className = 'px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px]';
+            catEl.textContent = r.category;
+            leftMeta.appendChild(catEl);
+          }
+
+          const rightMeta = document.createElement('div');
+          rightMeta.className = 'flex items-center gap-2 text-[10px] text-[var(--muted-foreground)]';
+          rightMeta.textContent = `Req: ${r.requestedAt || ''}${r.implementedAt ? ` · Impl: ${r.implementedAt}` : ''}`;
+
+          top.appendChild(leftMeta);
+          top.appendChild(rightMeta);
+          card.appendChild(top);
+
+          const codeRow = document.createElement('div');
+          codeRow.className = 'font-mono text-[11px] text-[var(--primary)] font-semibold break-all';
+          codeRow.textContent = `${r.targetCode || ''}${r.elementLabel ? ` — ${r.elementLabel}` : ''}`;
+          card.appendChild(codeRow);
+
+          const noteEl = document.createElement('div');
+          noteEl.className = 'text-xs text-[var(--foreground)] whitespace-pre-wrap';
+          noteEl.textContent = r.note || '';
+          card.appendChild(noteEl);
+
+          const foot = document.createElement('div');
+          foot.className = 'flex flex-wrap items-center justify-between gap-2 pt-1';
+          const ctxEl = document.createElement('span');
+          ctxEl.className = 'text-[10px] text-[var(--muted-foreground)] truncate max-w-[75%]';
+          ctxEl.textContent = r.commit ? `${r.commit} · ${r.viewContext || ''}` : (r.viewContext || '');
+          foot.appendChild(ctxEl);
+
+          const urlMatch = String(r.viewContext || '').match(/https?:\/\/\S+\?(\S+)/);
+          if (urlMatch) {
+            const flyBtn = document.createElement('button');
+            flyBtn.type = 'button';
+            flyBtn.className = 'px-2 py-0.5 rounded bg-[var(--primary)]/20 text-[var(--primary)] border border-[var(--primary)]/40 text-[10px] font-semibold hover:opacity-90';
+            flyBtn.textContent = 'Fly Here';
+            flyBtn.addEventListener('click', () => {
+              applyViewFromUrlOrString('?' + urlMatch[1]);
+              changelogModal.classList.add('hidden');
+            });
+            foot.appendChild(flyBtn);
+          }
+          card.appendChild(foot);
+          clRowsContainer.appendChild(card);
+        }
+      }
+
+      function openChangelogModal(mode = 'list') {
+        if (!isEditor()) return;
+        changelogModal.classList.remove('hidden');
+        const showSetup = mode === 'setup';
+        clListPane.classList.toggle('hidden', showSetup);
+        clSetupPane.classList.toggle('hidden', !showSetup);
+        clSetupToggleBtn.textContent = showSetup ? '← Back to Log' : 'Webhook Setup';
+        if (webhookUrlInput) webhookUrlInput.value = getWebhookUrl();
+        renderChangelogRows();
+        if (!showSetup && getWebhookUrl()) refreshFromSheet(true);
+      }
+
+      function escapeCsvCell(v) {
+        const s = String(v ?? '');
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function exportChangelogCsv() {
+        if (!isEditor()) return;
+        const rows = getCombinedChangeRows();
+        const hdr = ['ID','Requested At','Submitted By','Target Code & Location','Element Label','Category','Requested Change','View Context & Camera Link','Status','Implemented At','Commit / Notes'];
+        const lines = [hdr.map(escapeCsvCell).join(',')];
+        for (const r of rows) {
+          lines.push([r.id||'', r.requestedAt||'', r.submittedBy||'', r.targetCode||'', r.elementLabel||'', r.category||'', r.note||'', r.viewContext||'', r.status||'Pending', r.implementedAt||'', r.commit||''].map(escapeCsvCell).join(','));
+        }
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `115_pepper_changelog_${new Date().toISOString().slice(0,10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function showPickInspectorUI(displayCode, labelText, hitPoint, forcedCat) {
+        if (!isEditor()) return;
         selectedCopyCode = displayCode;
+        selectedHitPoint = hitPoint || null;
+        currentPickCtx = buildCurrentViewContext(hitPoint);
         pickCodeEl.textContent = displayCode;
-        pickLabelEl.textContent = part.label;
+        pickLabelEl.textContent = labelText || '';
+        setPickCategory(forcedCat || inferCategoryFromCode(displayCode, labelText));
+        if (pickNoteInput) pickNoteInput.value = '';
+        if (pickSaveStatus) { pickSaveStatus.classList.add('hidden'); pickSaveStatus.textContent = ''; }
+        if (pickEditorMeta) {
+          pickEditorMeta.textContent = `${currentAuth.name} · ${currentPickCtx.labelMode} · ${currentPickCtx.view}${getWebhookUrl() ? '' : ' · (Local Queue)'}`;
+        }
         pickToast.classList.remove('hidden');
         if (navigator.vibrate) navigator.vibrate(30);
         copyToClipboard(displayCode).then((ok) => {
@@ -4261,10 +5056,110 @@
         });
       }
 
+      function showPickedPart(hit) {
+        if (!isEditor() || !hit || !hit.part) return;
+        const part = hit.part;
+        selectedPart = part;
+        const isFloorLike = /FLOOR|DECK|STOOP|STAIRS|WALKWAY|PATIO|GROUND|TERRAIN|DRIVEWAY|PARKING|CARPORT/i.test(part.code);
+        let displayCode = part.code;
+        if (isFloorLike && hit.point) {
+          const [hx, hy, hz] = hit.point;
+          displayCode = `${part.code} (X=${hx.toFixed(1)}, Y=${hy.toFixed(1)}, Z=${hz.toFixed(1)})`;
+        }
+        showPickInspectorUI(displayCode, part.label, hit.point || null);
+      }
+
+      async function savePickNote() {
+        if (!isEditor()) return;
+        const note = (pickNoteInput.value || '').trim();
+        if (!note) {
+          pickSaveStatus.textContent = 'Please enter a change note first.';
+          pickSaveStatus.className = 'text-[11px] font-medium text-amber-400';
+          pickSaveStatus.classList.remove('hidden');
+          pickNoteInput.focus();
+          return;
+        }
+        const reqTs = formatNowPT(new Date());
+        const ctx = currentPickCtx || buildCurrentViewContext(selectedHitPoint);
+        const entry = {
+          id: '',
+          requestedAt: reqTs,
+          submittedBy: currentAuth.name,
+          targetCode: selectedCopyCode || (selectedPart ? selectedPart.code : ''),
+          elementLabel: pickLabelEl.textContent || (selectedPart ? selectedPart.label : ''),
+          category: selectedNoteCategory || 'Note',
+          note: note,
+          viewContext: ctx.summary,
+          status: 'Pending',
+          implementedAt: '',
+          commit: '',
+          pin: selectedHitPoint || null
+        };
+
+        pickSaveBtn.disabled = true;
+        pickSaveBtn.textContent = 'Saving...';
+        try {
+          if (getWebhookUrl()) {
+            const resp = await postToSheetWebhook(entry);
+            if (resp && resp.ok) {
+              entry.id = resp.id || '';
+              entry.submittedBy = resp.submittedBy || currentAuth.name;
+              const cache = getSheetCache();
+              cache.push(entry);
+              setSheetCache(cache);
+              pickNoteInput.value = '';
+              pickSaveStatus.textContent = `Saved ${entry.id || ''} to Google Sheet as ${entry.submittedBy}!`;
+              pickSaveStatus.className = 'text-[11px] font-medium text-emerald-400';
+              pickSaveStatus.classList.remove('hidden');
+              refreshBadgesAndPins();
+              return;
+            }
+          }
+        } catch (err) {
+          // Fall through to local offline queue
+        } finally {
+          pickSaveBtn.disabled = false;
+          pickSaveBtn.textContent = 'Save to Sheet';
+        }
+
+        // Queue locally so zero notes are lost offline or before webhook link
+        const queue = getLocalQueue();
+        entry.id = `LOCAL-${String(queue.length + 1).padStart(3, '0')}`;
+        queue.push(entry);
+        setLocalQueue(queue);
+        pickNoteInput.value = '';
+        pickSaveStatus.textContent = getWebhookUrl()
+          ? `Offline: queued (${entry.id}) — syncs when Sheet is reachable.`
+          : `Saved to queue (${entry.id}) as ${entry.submittedBy}. Open Log / Sync to link Sheet.`;
+        pickSaveStatus.className = 'text-[11px] font-medium text-amber-300';
+        pickSaveStatus.classList.remove('hidden');
+        refreshBadgesAndPins();
+      }
+
+      // Stop canvas drags/keys from intercepting UI clicks or typing in #pick-toast / modals
+      [pickToast, changelogModal, authModal].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+        el.addEventListener('wheel', (e) => e.stopPropagation());
+      });
+
+      if (pickSaveBtn) pickSaveBtn.addEventListener('click', (e) => { e.stopPropagation(); savePickNote(); });
+      if (pickNoteInput) {
+        pickNoteInput.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            savePickNote();
+          }
+        });
+      }
+      if (pickOpenLogBtn) pickOpenLogBtn.addEventListener('click', (e) => { e.stopPropagation(); openChangelogModal(getWebhookUrl() ? 'list' : 'setup'); });
+
       pickCopyBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!selectedPart) return;
-        copyToClipboard(selectedCopyCode || selectedPart.code).then((ok) => {
+        if (!isEditor()) return;
+        copyToClipboard(selectedCopyCode || (selectedPart ? selectedPart.code : '')).then((ok) => {
           pickCopiedEl.textContent = ok ? 'Copied!' : 'Select & Copy';
         });
       });
@@ -4273,6 +5168,174 @@
         selectedPart = null;
         pickToast.classList.add('hidden');
       });
+
+      // Change Log Modal Listeners (Editors Only)
+      document.getElementById('cl-close-btn').addEventListener('click', () => changelogModal.classList.add('hidden'));
+      changelogModal.addEventListener('click', (e) => { if (e.target === changelogModal) changelogModal.classList.add('hidden'); });
+      document.getElementById('cl-refresh-btn').addEventListener('click', () => refreshFromSheet(false));
+      document.getElementById('cl-sync-btn').addEventListener('click', () => syncLocalQueueToSheet());
+      document.getElementById('cl-export-btn').addEventListener('click', exportChangelogCsv);
+      clSetupToggleBtn.addEventListener('click', () => {
+        const isSetup = clSetupPane.classList.contains('hidden');
+        openChangelogModal(isSetup ? 'setup' : 'list');
+      });
+      document.querySelectorAll('.cl-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          clFilterMode = btn.dataset.clFilter;
+          document.querySelectorAll('.cl-filter-btn').forEach((b) => {
+            const act = b.dataset.clFilter === clFilterMode;
+            b.className = `cl-filter-btn px-2.5 py-1 rounded-full font-medium ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+          });
+          renderChangelogRows();
+        });
+      });
+      document.getElementById('webhook-copy-gs-btn').addEventListener('click', () => {
+        copyToClipboard(CODE_GS_TEMPLATE).then((ok) => {
+          webhookStatusEl.textContent = ok ? 'Code.gs copied to clipboard! Paste into Sheet -> Extensions -> Apps Script.' : 'Copy failed — select from preview box.';
+        });
+      });
+      document.getElementById('webhook-copy-share-btn').addEventListener('click', () => {
+        const w = getWebhookUrl();
+        if (!w) {
+          webhookStatusEl.textContent = 'Save a valid Web App /exec URL first.';
+          return;
+        }
+        const shareUrl = `${LIVE_APP_BASE_URL}?webhook=${encodeURIComponent(w)}`;
+        copyToClipboard(shareUrl).then((ok) => {
+          webhookStatusEl.textContent = ok ? 'Jess Sync Link copied! Open once on Jess\'s device and unlock with her editor code.' : shareUrl;
+        });
+      });
+      document.getElementById('webhook-save-btn').addEventListener('click', async () => {
+        if (!isEditor()) return;
+        const val = (webhookUrlInput.value || '').trim();
+        if (!val) {
+          localStorage.removeItem(WEBHOOK_STORAGE_KEY);
+          webhookStatusEl.textContent = 'Webhook cleared (using local offline queue only).';
+          refreshBadgesAndPins();
+          return;
+        }
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(val)) {
+          webhookStatusEl.textContent = 'URL should start with https://script.google.com/macros/s/.../exec';
+          return;
+        }
+        localStorage.setItem(WEBHOOK_STORAGE_KEY, val);
+        webhookStatusEl.textContent = 'Testing connection to Google Sheet...';
+        try {
+          const ping = await postToSheetWebhook({ action: 'ping' });
+          if (ping && ping.ok) {
+            webhookStatusEl.textContent = `Connected as ${ping.editor}! Syncing sheet...`;
+            await syncLocalQueueToSheet();
+            await refreshFromSheet(true);
+          } else {
+            webhookStatusEl.textContent = `Saved URL, but Sheet returned: ${(ping && ping.error) || 'error'}`;
+          }
+        } catch (err) {
+          webhookStatusEl.textContent = `Saved URL, test failed (${err.message || err}). Ensure Apps Script is deployed as "Who has access: Anyone".`;
+        }
+      });
+
+      if (togglePinsEl) {
+        togglePinsEl.checked = showChangePins;
+        togglePinsEl.addEventListener('change', (e) => {
+          showChangePins = e.target.checked;
+          try { localStorage.setItem(PINS_PREF_KEY, showChangePins ? '1' : '0'); } catch (ex) {}
+          refreshBadgesAndPins();
+        });
+      }
+      if (hudRoleBtn) {
+        hudRoleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isEditor()) openChangelogModal('list');
+          else openAuthModal();
+        });
+      }
+
+      function applyAuthUI() {
+        const unlocked = !!currentAuth;
+        const ed = isEditor();
+        if (authModal) authModal.classList.toggle('hidden', unlocked);
+        if (w95EditorSection) w95EditorSection.classList.toggle('hidden', !ed);
+        if (!ed) {
+          selectedPart = null;
+          if (pickToast) pickToast.classList.add('hidden');
+          if (changelogModal) changelogModal.classList.add('hidden');
+          if (pickNoteSection) pickNoteSection.classList.add('hidden');
+        } else if (pickNoteSection) {
+          pickNoteSection.classList.remove('hidden');
+        }
+        if (hudRoleBtn) {
+          hudRoleBtn.classList.toggle('hidden', !unlocked);
+          if (unlocked) {
+            hudRoleBtn.textContent = ed ? `${currentAuth.name} (Editor)` : 'Visitor';
+            hudRoleBtn.title = ed ? 'Open Editor Change Log' : 'Visitor Mode · Click to Switch Access Code';
+            hudRoleBtn.style.borderColor = ed ? 'rgba(16,185,129,0.5)' : 'rgba(255,255,255,0.2)';
+          }
+        }
+        if (w95SwitchLabel) {
+          w95SwitchLabel.textContent = unlocked ? `Account: ${currentAuth.name} (${ed ? 'Editor' : 'Visitor'}) · Switch Code...` : 'Switch Code / Lock...';
+        }
+        refreshBadgesAndPins();
+      }
+
+      function openAuthModal() {
+        authErrorEl.classList.add('hidden');
+        authCodeInput.value = '';
+        authModal.classList.remove('hidden');
+        setTimeout(() => authCodeInput.focus(), 50);
+      }
+
+      function activateSessionFromCode(rawCode) {
+        const clean = String(rawCode || '').trim();
+        const digest = sha256Hex('115pepper-v1:' + clean);
+        const roleInfo = ROLE_HASHES[digest];
+        if (!roleInfo) return false;
+        currentAuth = {
+          role: roleInfo.role,
+          name: roleInfo.name,
+          code: roleInfo.role === 'editor' ? clean : ''
+        };
+        writeJsonStorage(AUTH_STORAGE_KEY, { role: roleInfo.role, name: roleInfo.name, code: clean });
+        applyAuthUI();
+        // Process deferred deep link & editor webhook param ONLY after valid unlock
+        const urlP = new URLSearchParams(window.location.search);
+        if (isEditor() && urlP.has('webhook')) {
+          const w = urlP.get('webhook') || '';
+          if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(w)) {
+            localStorage.setItem(WEBHOOK_STORAGE_KEY, w);
+          }
+          urlP.delete('webhook');
+          const cleanQs = urlP.toString();
+          try { history.replaceState(null, '', window.location.pathname + (cleanQs ? '?' + cleanQs : '') + window.location.hash); } catch (ex) {}
+        }
+        applyViewFromUrlOrString(window.location.search);
+        if (isEditor() && getWebhookUrl()) {
+          syncLocalQueueToSheet().then(() => refreshFromSheet(true));
+        }
+        return true;
+      }
+
+      if (authEyeBtn) {
+        authEyeBtn.addEventListener('click', () => {
+          const isPwd = authCodeInput.type === 'password';
+          authCodeInput.type = isPwd ? 'text' : 'password';
+          authEyeBtn.textContent = isPwd ? 'Hide' : 'Show';
+        });
+      }
+      if (authForm) {
+        authForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const ok = activateSessionFromCode(authCodeInput.value);
+          authCodeInput.value = '';
+          if (!ok) {
+            authErrorEl.classList.remove('hidden');
+            authCodeInput.focus();
+          } else {
+            authErrorEl.classList.add('hidden');
+          }
+        });
+      }
+
+      // Auth session restoration runs at end of script after all controls initialize
 
       // =========================================================================
       // 8. MULTI-TOUCH (TWO-FINGER PINCH ZOOM & PAN) + LONG-PRESS + MOUSE + KEYS
@@ -4356,6 +5419,7 @@
       }
 
       canvas.addEventListener('pointerdown', (e) => {
+        if (!currentAuth) return;
         anim = null;
         canvas.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4364,14 +5428,17 @@
           cancelLongPress();
           longPressFired = false;
           const startX = e.clientX, startY = e.clientY;
-          longPressStart = { x: startX, y: startY };
           tapStart = { x: startX, y: startY, time: performance.now() };
-          longPressTimer = setTimeout(() => {
-            longPressTimer = null;
-            longPressFired = true;
-            const hit = pickPartAt(startX, startY);
-            if (hit) showPickedPart(hit);
-          }, 450);
+          if (isEditor()) {
+            longPressStart = { x: startX, y: startY };
+            longPressTimer = setTimeout(() => {
+              longPressTimer = null;
+              if (!isEditor()) return;
+              longPressFired = true;
+              const hit = pickPartAt(startX, startY);
+              if (hit) showPickedPart(hit);
+            }, 450);
+          }
         } else {
           cancelLongPress();
           tapStart = null;
@@ -4536,7 +5603,11 @@
         }
       }, { passive: false });
 
-      window.addEventListener('keydown', (e) => keysDown.add(e.code));
+      window.addEventListener('keydown', (e) => {
+        if (!currentAuth) return;
+        if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+        keysDown.add(e.code);
+      });
       window.addEventListener('keyup', (e) => keysDown.delete(e.code));
 
       // =========================================================================
@@ -4602,6 +5673,7 @@
           const chk = el.querySelector('.w95-chk');
           if (chk) chk.textContent = el.dataset.value === mode ? '✓' : '';
         });
+        selectedPart = null;
         const pt = document.getElementById('pick-toast');
         if (pt) pt.classList.add('hidden');
         buildHouse(mode);
@@ -4694,6 +5766,17 @@
             plansModal.classList.remove('hidden');
           } else if (action === 'permit-table') {
             permitModal.classList.remove('hidden');
+          } else if (action === 'open-changelog') {
+            if (isEditor()) openChangelogModal('list');
+          } else if (action === 'open-sheet') {
+            if (isEditor()) window.open(CHANGE_SHEET_URL, '_blank', 'noopener');
+          } else if (action === 'open-sync-settings') {
+            if (isEditor()) openChangelogModal('setup');
+          } else if (action === 'switch-user') {
+            try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (ex) {}
+            currentAuth = null;
+            applyAuthUI();
+            openAuthModal();
           } else if (action === 'reload') {
             window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
           }
@@ -4992,20 +6075,17 @@
         el.addEventListener('pointerdown', (e) => {
           cancel();
           fired = false;
+          if (!isEditor()) return;
           startPt = { x: e.clientX, y: e.clientY };
           timer = setTimeout(() => {
             timer = null;
+            if (!isEditor()) return;
             fired = true;
             const txt = (getText() || '').trim();
             if (!txt) return;
-            pickCodeEl.textContent = txt;
-            pickLabelEl.textContent = labelText;
-            pickToast.classList.remove('hidden');
-            if (navigator.vibrate) navigator.vibrate(30);
-            copyToClipboard(txt).then((ok) => {
-              pickCopiedEl.textContent = ok ? 'Copied!' : 'Tap Copy';
-              pickCopiedEl.classList.remove('hidden');
-            });
+            selectedPart = null;
+            if (el.closest && el.closest('#win95-menu')) closeWin95Menu();
+            showPickInspectorUI(txt, labelText, null, 'UI/Controls');
           }, 450);
         });
         el.addEventListener('pointermove', (e) => {
@@ -5469,8 +6549,20 @@
         applyPlanTransform();
       }, { passive: false });
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !plansModal.classList.contains('hidden')) plansModal.classList.add('hidden');
+        if (e.key === 'Escape') {
+          if (!plansModal.classList.contains('hidden')) plansModal.classList.add('hidden');
+          else if (!changelogModal.classList.contains('hidden')) changelogModal.classList.add('hidden');
+          else if (!permitModal.classList.contains('hidden')) permitModal.classList.add('hidden');
+          else if (!pickToast.classList.contains('hidden')) { selectedPart = null; pickToast.classList.add('hidden'); }
+        }
       });
+
+      // Restore valid persisted session after all UI toggles & deep-link handlers are initialized
+      (function restoreAuthOnBoot() {
+        const saved = readJsonStorage(AUTH_STORAGE_KEY, null);
+        if (saved && saved.code && activateSessionFromCode(saved.code)) return;
+        applyAuthUI();
+      })();
     })();
   </script>
 </body>
