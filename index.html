@@ -552,6 +552,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button id="cl-refresh-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">↻ Refresh Sheet</button>
+            <button id="cl-clear-done-pins-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90" title="Hide or show green checkmark pins on the 3D model">✓ Clear Checkmarks</button>
             <button id="cl-sync-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-black font-semibold hover:opacity-90">Sync Queued (<span id="cl-sync-count">0</span>)</button>
             <button id="cl-export-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Export CSV</button>
             <a id="cl-sheet-link" href="https://docs.google.com/spreadsheets/d/1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE/edit" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-medium hover:bg-emerald-600/30">Open Sheet ↗</a>
@@ -2140,7 +2141,7 @@
       addBox(bIntWall, 13.62, eY1 + 6.8, 3.47, 14.04, eCeilTop(13.83), 7.47, 6, false);   // Header over Master doorway (to ceiling)
       // Built-in bookshelf on North face of North stairwell wall between Closet & Master Door
       setPart('INT-MASTER-BOOKSHELF', 'Master Bedroom — Built-In Bookshelf (North Stairwell Wall)');
-      addBox(bWoodBeam, 10.10, eY1, 3.39, 13.20, eY1 + 6.75, 3.47, 4, true); // Back panel
+      addBox(bWoodBeam, 10.10, eY1, 3.37, 13.20, eY1 + 6.75, 3.45, 4, true); // Back panel
       addBox(bWoodBeam, 10.10, eY1, 2.65, 10.26, eY1 + 6.75, 3.47, 4, true); // West upright
       addBox(bWoodBeam, 11.57, eY1, 2.65, 11.73, eY1 + 6.75, 3.47, 4, true); // Center divider
       addBox(bWoodBeam, 13.04, eY1, 2.65, 13.20, eY1 + 6.75, 3.47, 4, true); // East upright
@@ -2461,9 +2462,7 @@
           { u0: -4.15, u1: -0.60, v0: 9.1,  v1: 10.4, type: 'window', code: 'ENTRY-WIN-1-LOWER', label: 'Entry Courtyard — Lower Pane 1 (Left of Door)' },
           { u0:  0.15, u1:  3.70, v0: 10.6, v1: 15.8, type: 'window', code: 'ENTRY-WIN-2-UPPER', label: 'Entry Courtyard — Tall Window 2 (East)' },
           { u0:  0.15, u1:  3.70, v0: 9.1,  v1: 10.4, type: 'window', code: 'ENTRY-WIN-2-LOWER', label: 'Entry Courtyard — Lower Pane 2 (East)' }
-        ], 16.70, [], null, [-8.29, 3.45]);
-        addQuad(bIntWall, [-8.84, 9.0, 2.56], [-8.84, 9.0, 3.11], [-8.84, 16.0, 3.11], [-8.84, 16.0, 2.56], 7.0, false);
-        addQuad(bIntWall, [-8.84, 9.0, 3.11], [-8.84, 9.0, 2.56], [-8.84, 16.0, 2.56], [-8.84, 16.0, 3.11], 7.0, false);
+        ], 16.70, [], null, [-8.84, 3.45]);
       } else {
         const wx0 = isRemodelD ? -3.72 : isRemodelC ? -3.90 : isRemodelB ? -4.30 : -4.42;
         const wz0 = isRemodelD ? -14.82 : isRemodelC ? -12.82 : isRemodelB ? -8.20 : -6.96;
@@ -2782,9 +2781,29 @@
         addQuad(bIntFloor, [-37.17, 9.0, -12.8], [-37.17, 9.0, 7.6], [x1S, 9.0, 7.6], [x1N, 9.0, -12.8], 5.0, false);
         addQuad(bIntFloor, [-37.17, 8.4, -12.8], [x1N, 8.4, -12.8], [x1S, 8.4, 7.6], [-37.17, 8.4, 7.6], 5.0, false);
         addQuad(bIntFloor, [x1N, 8.4, -12.8], [x1N, 9.0, -12.8], [x1S, 9.0, 7.6], [x1S, 8.4, 7.6], 5.0, true);
+        if (!isRemodel) {
+          addBox(bIntFloor, -16.83, 8.4, -15.2, -3.0, 9.0, -12.8, 5.0, false);
+          const x1K76 = lxAtWx884(-7.6);
+          addQuad(bIntFloor, [x1N, 9.0, -12.8], [x1K76, 9.0, -7.6], [-3.0, 9.0, -7.6], [-3.0, 9.0, -12.8], 5.0, false);
+          addQuad(bIntFloor, [x1N, 8.4, -12.8], [-3.0, 8.4, -12.8], [-3.0, 8.4, -7.6], [x1K76, 8.4, -7.6], 5.0, false);
+          addBox(bIntFloor, -3.05, 8.4, -12.8, -3.0, 9.0, -7.6, 5.0, false);
+        } else {
+          // West of wx=-8.84 (z=-15.2..-12.8) + exact bridge from wx=-8.84 to REMODEL-FOYER-FLOOR West edge (up to wz=-7.00)
+          const x1K152 = lxAtWx884(-15.2);
+          addQuad(bIntFloor, [-16.83, 9.0, -15.2], [-16.83, 9.0, -12.8], [x1N, 9.0, -12.8], [x1K152, 9.0, -15.2], 5.0, false);
+          addQuad(bIntFloor, [-16.83, 8.4, -15.2], [x1K152, 8.4, -15.2], [x1N, 8.4, -12.8], [-16.83, 8.4, -12.8], 5.0, false);
+          const flWx = isRemodelD ? -3.72 : isRemodelC ? -3.90 : isRemodelB ? -4.30 : -4.42;
+          const flWz = isRemodelD ? -14.82 : isRemodelC ? -12.82 : isRemodelB ? -8.20 : -6.96;
+          const kFoyerN = toLivLocal(flWx, flWz);
+          const kFoyerS = toLivLocal(-4.42, -7.00);
+          const kW884S  = toLivLocal(-8.84, -7.00);
+          const pN = [x1K152, 9.0, -15.2], pM = [x1N, 9.0, -12.8], pS = [kW884S[0], 9.0, kW884S[1]];
+          const pFS = [kFoyerS[0], 9.0, kFoyerS[1]], pFN = [kFoyerN[0], 9.0, kFoyerN[1]];
+          addQuad(bIntFloor, pN, pM, pS, pFS, 5.0, false);
+          addTri(bIntFloor, pN, pFS, pFN, 5.0);
+        }
       }
       addBox(bIntFloor, -46.42, 8.4,  -1.3, -37.17, 9.0,  7.6, 5.0, false); // Den floor
-      addBox(bIntFloor, -16.83, 8.4, -15.2, -3.0,   9.0, -7.6, 5.0, false); // Kitchen bump-out floor
 
       // Living-Dining North Wall: 20'-4" (-37.17..-16.83) per Sheet 3
       setPart('LIVING-WALL-NORTH', 'Living-Dining — North Wall (20\'-4")');
@@ -2803,8 +2822,8 @@
         addWallWithOpenings(bShingleOld, bIntWall, 'X', -21.62, 5.25, 8.0, 9.0, 16.00, -0.55, [], 15.95, [], null, [5.25, 7.45]);
         addWallWithOpenings(bShingleOld, bIntWall, 'X', -14.29, 5.25, 8.0, 9.0, 16.00,  0.55, [], 15.95, [], null, [5.25, 7.45]);
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', 5.25, -21.62, -14.29, 9.0, 16.2, -0.55, [
-          { u0: -20.60, u1: -18.10, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-W', label: 'Living-Dining — South French Door (West)' },
-          { u0: -17.85, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-E', label: 'Living-Dining — South French Door (East)' }
+          { u0: -20.60, u1: -17.975, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-W', label: 'Living-Dining — South French Door (West)' },
+          { u0: -17.975, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'LIVING-FRENCH-DOOR-E', label: 'Living-Dining — South French Door (East)' }
         ]);
         // Solid drywall corner piers sealing the 0.55' Alcove wall ends & interior bulkhead wrapping up to ceiling
         addBox(bIntWall, -22.17, 9.0, 4.70, -21.62, 16.2, 5.25, 7.0, false);
@@ -2816,8 +2835,8 @@
       } else {
         setPart('LIVING-WALL-SOUTH', 'Living-Dining — South Wall (Remodeled Flush French Doors)');
         addWallWithOpenings(bShingleOld, bIntWall, 'Z', 8.0, -37.17, -5.80, 9.0, 16.2, -0.55, [
-          { u0: -20.60, u1: -18.10, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-W', label: 'Remodel — Flush South French Door (West)' },
-          { u0: -17.85, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-E', label: 'Remodel — Flush South French Door (East)' }
+          { u0: -20.60, u1: -17.975, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-W', label: 'Remodel — Flush South French Door (West)' },
+          { u0: -17.975, u1: -15.35, v0: 9.0, v1: 15.6, type: 'french_door', code: 'REMODEL-FRENCH-DOOR-E', label: 'Remodel — Flush South French Door (East)' }
         ], 15.95, [], null, [-36.62, -5.80]);
         setPart('REMODEL-LIVING-FLOOR-EXT', 'Remodel — Expanded Living Room Floor (Infilled South Alcove)');
         addBox(bIntFloor, -21.9, 8.4, 5.1, -14.1, 9.0, 7.9, 5.0, false);
@@ -2935,8 +2954,10 @@
       const rkTop = (z) => yLivSlope(z);
       const rkBot = (z) => rkTop(z) - 0.50;
       if (isRemodel) {
-        // Construct REMODEL-FOYER-ROOF in exact world coordinates so it matches Living roof at lx=-6.2 AND stops at East Wall x=4.00 / Roof-East valley!
-        setRotY(0, 0, 0);
+        // Construct REMODEL-FOYER-ROOF in 5.15°-aligned Living-local coordinates (via exact world->local mapping) so roof tiles run parallel to the crest!
+        const L = (p) => { const [lx, lz] = toLivLocal(p[0], p[2]); return [lx, p[1], lz]; };
+        const addQuadL = (b, a, bb, c, d, s, e) => { setRotY(0, 0, 5.15, -2.42, 0.89); addQuad(b, L(a), L(bb), L(c), L(d), s, e); };
+        const addTriL  = (b, a, bb, c, s) => { setRotY(0, 0, 5.15, -2.42, 0.89); addTri(b, L(a), L(bb), L(c), s); };
         const fThick = 0.50;
         const offY = (p, dy) => [p[0], p[1] + dy, p[2]];
         const ptAtX4ForLz = (lz) => {
@@ -2961,9 +2982,9 @@
 
         setPart('REMODEL-FOYER-ROOF-N', isRemodelD ? 'Remodel D — Foyer A-Frame Roof (North Slope, Flush with Kitchen North)' : isRemodelC ? 'Remodel C — Foyer A-Frame Roof (North Slope, 2 ft Inset from Kitchen North)' : isRemodelB ? 'Remodel B — Foyer A-Frame Roof (North Slope, Parallel to Living Roof)' : 'Remodel A — Foyer A-Frame Roof (North Slope, Angled to Kitchen SE)', { isRoof: true });
         // Common upper North roof/ceiling zone (lzN207 .. -2.575) + exact valley saddle above y=20.7 meeting ROOF-EAST-W
-        addQuad(bRoof,    P_N207_W, P_R_W, P_R_4, P_N207_4, 6.0, true);
-        addTri(bRoof,     P_N207_4, P_R_4, P_R_Val, 6.0);
-        addQuad(bCeiling, offY(P_N207_W, -fThick), offY(P_N207_4, -fThick), offY(P_R_4, -fThick), offY(P_R_W, -fThick), 6.0, false);
+        addQuadL(bRoof,    P_N207_W, P_R_W, P_R_4, P_N207_4, 6.0, true);
+        addTriL(bRoof,     P_N207_4, P_R_4, P_R_Val, 6.0);
+        addQuadL(bCeiling, offY(P_N207_W, -fThick), offY(P_N207_4, -fThick), offY(P_R_4, -fThick), offY(P_R_W, -fThick), 6.0, false);
 
         if (!isParallelRemodel) {
           // Remodel A: Angled North eave (kSE [-4.42,-6.96] -> [4.00,-4.50]) + 0.75' North overhang strictly on single planar Living North surface!
@@ -2982,17 +3003,17 @@
           const P_W_Ak = [P_K_E[0], yLivPlanar(P_K_E[0], az0 + (P_K_E[0] - ax0) * (adz / adx)), az0 + (P_K_E[0] - ax0) * (adz / adx)];
 
           // West Kitchen-East to Living seam (-6.2..-1.9, z=-10.5..lzN207)
-          addQuad(bRoof,    P_K_W, P_N207_W, wXform(-1.9, 20.7, lzN207), P_K_E, 6.0, true);
-          addQuad(bCeiling, offY(P_K_W, -fThick), offY(P_K_E, -fThick), offY(wXform(-1.9, 20.7, lzN207), -fThick), offY(P_N207_W, -fThick), 6.0, false);
+          addQuadL(bRoof,    P_K_W, P_N207_W, wXform(-1.9, 20.7, lzN207), P_K_E, 6.0, true);
+          addQuadL(bCeiling, offY(P_K_W, -fThick), offY(P_K_E, -fThick), offY(wXform(-1.9, 20.7, lzN207), -fThick), offY(P_N207_W, -fThick), 6.0, false);
           // East Foyer angled section (-1.9 .. 4.00)
-          addQuad(bRoof,    P_O_Ak, wXform(-1.9, 20.7, lzN207), P_N207_4, P_O_A4_exact, 6.0, true);
-          addQuad(bSoffit,  offY(P_O_Ak, -fThick), offY(P_O_A4_exact, -fThick), offY(P_W_A4, -fThick), offY(P_W_Ak, -fThick), 6.0, false);
-          addQuad(bCeiling, offY(P_W_Ak, -fThick), offY(P_W_A4, -fThick), offY(P_N207_4, -fThick), offY(wXform(-1.9, 20.7, lzN207), -fThick), 6.0, false);
-          addQuad(bTrim,    offY(P_O_Ak, -fThick), P_O_Ak, P_O_A4_exact, offY(P_O_A4_exact, -fThick), 4.0, true);
+          addQuadL(bRoof,    P_O_Ak, wXform(-1.9, 20.7, lzN207), P_N207_4, P_O_A4_exact, 6.0, true);
+          addQuadL(bSoffit,  offY(P_O_Ak, -fThick), offY(P_O_A4_exact, -fThick), offY(P_W_A4, -fThick), offY(P_W_Ak, -fThick), 6.0, false);
+          addQuadL(bCeiling, offY(P_W_Ak, -fThick), offY(P_W_A4, -fThick), offY(P_N207_4, -fThick), offY(wXform(-1.9, 20.7, lzN207), -fThick), 6.0, false);
+          addQuadL(bTrim,    offY(P_O_Ak, -fThick), P_O_Ak, P_O_A4_exact, offY(P_O_A4_exact, -fThick), 4.0, true);
           // Kitchen East eave slab closing gap between P_K_E and P_O_Ak along lx=-1.9
-          addTri(bRoof,     P_K_E, wXform(-1.9, 20.7, lzN207), P_O_Ak, 6.0);
-          addTri(bSoffit,   offY(P_K_E, -fThick), offY(P_O_Ak, -fThick), offY(P_W_Ak, -fThick), 6.0);
-          addQuad(bTrim,    offY(P_K_E, -fThick), offY(P_O_Ak, -fThick), P_O_Ak, P_K_E, 4.0, true);
+          addTriL(bRoof,     P_K_E, wXform(-1.9, 20.7, lzN207), P_O_Ak, 6.0);
+          addTriL(bSoffit,   offY(P_K_E, -fThick), offY(P_O_Ak, -fThick), offY(P_W_Ak, -fThick), 6.0);
+          addQuadL(bTrim,    offY(P_K_E, -fThick), offY(P_O_Ak, -fThick), P_O_Ak, P_K_E, 4.0, true);
         } else {
           const zEaveB = isRemodelD ? -16.22 : isRemodelC ? -14.23 : -9.63;
           const zWallB = isRemodelD ? -15.53 : isRemodelC ? -13.53 : -8.90;
@@ -3002,42 +3023,43 @@
           const P_Eave_4   = ptAtX4ForLz(zEaveB);
           const P_Wall_4   = ptAtX4ForLz(zWallB);
           // Continuous planar lower North zone (z=-10.5 .. lzN207) for West (-6.2..4.00)
-          addQuad(bRoof, P_K_W, P_N207_W, P_N207_4, P_K_4, 6.0, true);
+          addQuadL(bRoof, P_K_W, P_N207_W, P_N207_4, P_K_4, 6.0, true);
           if (isRemodelB) {
             const P_Wall_W = wXform(-6.2, yLivSlope(zWallB), zWallB);
             const P_K_Wall = wXform(-2.70, yLivSlope(-10.5), -10.5);
             const P_Wall_27 = wXform(-2.70, yLivSlope(zWallB), zWallB);
             // West of KITCHEN-WALL-EAST (-6.2..-2.70) is Kitchen interior (white ceiling); East of -2.70 (-2.70..4.00) is outside eave (-10.5..-9.63) + soffit (-9.63..-8.90) + Foyer (-8.90..lzN207)
-            addQuad(bRoof,    P_K_E, P_K_4, P_Eave_4, P_Eave_19, 6.0, true);
-            addQuad(bCeiling, offY(P_K_W, -fThick), offY(P_K_Wall, -fThick), offY(P_Wall_27, -fThick), offY(P_Wall_W, -fThick), 6.0, false);
-            addQuad(bSoffit,  offY(P_K_Wall, -fThick), offY(P_Eave_19, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_27, -fThick), 6.0, false);
-            addQuad(bSoffit,  offY(P_Wall_27, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_4, -fThick), offY(P_Wall_27, -fThick), 6.0, false);
-            addQuad(bCeiling, offY(P_Wall_W, -fThick), offY(P_Wall_4, -fThick), offY(P_N207_4, -fThick), offY(P_N207_W, -fThick), 6.0, false);
-            addQuad(bTrim,    offY(P_Eave_19, -fThick), P_Eave_19, P_Eave_4, offY(P_Eave_4, -fThick), 4.0, true);
-            addQuad(bTrim,    offY(P_K_E, -fThick), offY(P_Eave_19, -fThick), P_Eave_19, P_K_E, 4.0, true);
+            addQuadL(bRoof,    P_K_E, P_K_4, P_Eave_4, P_Eave_19, 6.0, true);
+            addQuadL(bCeiling, offY(P_K_W, -fThick), offY(P_K_Wall, -fThick), offY(P_Wall_27, -fThick), offY(P_Wall_W, -fThick), 6.0, false);
+            addQuadL(bSoffit,  offY(P_K_Wall, -fThick), offY(P_Eave_19, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_27, -fThick), 6.0, false);
+            addQuadL(bSoffit,  offY(P_Wall_27, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_4, -fThick), offY(P_Wall_27, -fThick), 6.0, false);
+            addQuadL(bCeiling, offY(P_Wall_W, -fThick), offY(P_Wall_4, -fThick), offY(P_N207_4, -fThick), offY(P_N207_W, -fThick), 6.0, false);
+            addQuadL(bTrim,    offY(P_Eave_19, -fThick), P_Eave_19, P_Eave_4, offY(P_Eave_4, -fThick), 4.0, true);
+            addQuadL(bTrim,    offY(P_K_E, -fThick), offY(P_Eave_19, -fThick), P_Eave_19, P_K_E, 4.0, true);
           } else {
             // Remodel C & D: East of Kitchen Roof (-1.9 .. 4.00, zEaveB .. -10.5)
-            addQuad(bRoof,    P_Eave_19, P_K_E, P_K_4, P_Eave_4, 6.0, true);
-            addQuad(bSoffit,  offY(P_Eave_19, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_4, -fThick), offY(P_Wall_19, -fThick), 6.0, false);
-            addQuad(bCeiling, offY(P_Wall_19, -fThick), offY(P_Wall_4, -fThick), offY(P_K_4, -fThick), offY(P_K_E, -fThick), 6.0, false);
-            addQuad(bCeiling, offY(P_K_W, -fThick), offY(P_K_4, -fThick), offY(P_N207_4, -fThick), offY(P_N207_W, -fThick), 6.0, false);
-            addQuad(bTrim,    offY(P_Eave_19, -fThick), P_Eave_19, P_Eave_4, offY(P_Eave_4, -fThick), 4.0, true);
+            addQuadL(bRoof,    P_Eave_19, P_K_E, P_K_4, P_Eave_4, 6.0, true);
+            addQuadL(bSoffit,  offY(P_Eave_19, -fThick), offY(P_Eave_4, -fThick), offY(P_Wall_4, -fThick), offY(P_Wall_19, -fThick), 6.0, false);
+            addQuadL(bCeiling, offY(P_Wall_19, -fThick), offY(P_Wall_4, -fThick), offY(P_K_4, -fThick), offY(P_K_E, -fThick), 6.0, false);
+            addQuadL(bCeiling, offY(P_K_W, -fThick), offY(P_K_4, -fThick), offY(P_N207_4, -fThick), offY(P_N207_W, -fThick), 6.0, false);
+            addQuadL(bTrim,    offY(P_Eave_19, -fThick), P_Eave_19, P_Eave_4, offY(P_Eave_4, -fThick), 4.0, true);
             if (isRemodelC) {
               // Remodel C Kitchen Roof East eave fascia North of REMODEL-FOYER-ROOF-N (-16.3 .. zEaveB)
               const P_kOvN = wXform(-1.9, rkTop(-16.3), -16.3), P_kOvNB = wXform(-1.9, rkBot(-16.3), -16.3);
-              addQuad(bTrim, P_kOvNB, P_kOvN, P_Eave_19, offY(P_Eave_19, -fThick), 4.0, true);
+              addQuadL(bTrim, P_kOvNB, P_kOvN, P_Eave_19, offY(P_Eave_19, -fThick), 4.0, true);
             }
           }
         }
 
         setPart('REMODEL-FOYER-ROOF-S', 'Remodel — Foyer A-Frame Roof (South Slope, Exact Valley & x=4.00 Cutoff)', { isRoof: true });
-        addQuad(bRoof,    P_R_W, P_S207_W, P_S207_4, P_R_4, 6.0, true);
-        addTri(bRoof,     P_S207_4, P_R_Val, P_R_4, 6.0);
-        addQuad(bCeiling, offY(P_R_W, -fThick), offY(P_R_4, -fThick), offY(P_S207_4, -fThick), offY(P_S207_W, -fThick), 6.0, false);
-        addQuad(bRoof,    P_S207_W, brW_pt, P_Br_4, P_S207_4, 6.0, true);
-        addQuad(bCeiling, offY(P_S207_W, -fThick), offY(P_S207_4, -fThick), offY(P_Br_4, -fThick), offY(brW_pt, -fThick), 6.0, false);
+        addQuadL(bRoof,    P_R_W, P_S207_W, P_S207_4, P_R_4, 6.0, true);
+        addTriL(bRoof,     P_S207_4, P_R_Val, P_R_4, 6.0);
+        addQuadL(bCeiling, offY(P_R_W, -fThick), offY(P_R_4, -fThick), offY(P_S207_4, -fThick), offY(P_S207_W, -fThick), 6.0, false);
+        addQuadL(bRoof,    P_S207_W, brW_pt, P_Br_4, P_S207_4, 6.0, true);
+        addQuadL(bCeiling, offY(P_S207_W, -fThick), offY(P_S207_4, -fThick), offY(P_Br_4, -fThick), offY(brW_pt, -fThick), 6.0, false);
 
         setPart('REMODEL-FOYER-RIDGE-BEAM', 'Remodel — Foyer A-Frame Exposed Ridge Beam');
+        setRotY(0, 0, 0);
         // Build clean 5.15°-aligned ridge beam stopping strictly at x = 4.00 (EAST-WALL-WEST)
         const _rbPts = (y0, y1) => {
           const lx4N = (4.00 - _wpO[0] - (-2.88) * _wVx) / _wUx;
@@ -3434,8 +3456,9 @@
           { u0: -6.2,  u1: -2.0, v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-N-LO', label: 'Living-Dining — Courtyard Window North (Lower)' },
           { u0: -1.7,  u1: 1.9,  v0: 10.6, v1: 16.2, type: 'open' },
           { u0: -1.7,  u1: 1.9,  v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-S-LO', label: 'Living-Dining — Courtyard Window South (Lower)' },
-          { u0: 3.11,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
+          { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
         ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
+        addQuad(bIntWall, [-9.39, 9.0, 3.11], [-8.84, 9.0, 3.11], [-8.84, 16.0, 3.11], [-9.39, 16.0, 3.11], 7.0, false);
 
         setPart('ROOF-LIVING-GABLE', 'Living-Dining — East Gable Wall');
         addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -6.2], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5);
@@ -3500,6 +3523,7 @@
         addTri(bCeiling, livC_R, [-9.39, y939Ceil(zBend256), zBend256], livC_M, 6.0);
         addTri(bCeiling, livC_M, [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(3.82), 3.82], 6.0);
         addQuad(bCeiling, livC_M, [-9.39, y939Ceil(3.82), 3.82], [-9.39, y939Ceil(8.35), 8.35], livC_S, 6.0, false);
+        addQuad(bCeiling, [-9.39, y939Ceil(3.82), 3.82], [-8.84, yLivGable(3.82) - rThk, 3.82], [-8.84, yLivGable(8.35) - rThk, 8.35], [-9.39, y939Ceil(8.35), 8.35], 6.0, false);
         function addCathedralWindowX(u0, u1, v0, code, label) {
           setPart(code, label);
           const ft = 0.22;
@@ -4977,16 +5001,41 @@
           clSyncCount.textContent = String(qCount);
           clSyncBtn.classList.toggle('hidden', qCount === 0);
         }
-        // Build active 3D pins (all Pending/local pins + up to 20 Implemented pins that have coordinates)
+        // Build active 3D pins: all Pending/local pins + Implemented pins from only the 2 most recent deployments (unless cleared)
+        const hideDonePins = localStorage.getItem('pepper_hide_done_pins_v1') === '1';
+        const clearDoneBtn = document.getElementById('cl-clear-done-pins-btn');
+        if (clearDoneBtn) {
+          clearDoneBtn.textContent = hideDonePins ? '✓ Show Checkmarks' : '✓ Clear Checkmarks';
+          if (!clearDoneBtn._bound) {
+            clearDoneBtn._bound = true;
+            clearDoneBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const next = localStorage.getItem('pepper_hide_done_pins_v1') === '1' ? '0' : '1';
+              localStorage.setItem('pepper_hide_done_pins_v1', next);
+              refreshBadgesAndPins();
+            });
+          }
+        }
+        const recentCommits = [];
+        for (let i = rows.length - 1; i >= 0; i--) {
+          const r = rows[i];
+          const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
+          if (isPend) continue;
+          const cHash = String(r.commit || '').trim().split(/\s+/)[0];
+          if (cHash && !recentCommits.includes(cHash)) {
+            recentCommits.push(cHash);
+            if (recentCommits.length >= 2) break;
+          }
+        }
         const withCoords = [];
-        let implCount = 0;
         for (const r of rows) {
           const pt = parsePinFromRow(r);
           if (!pt) continue;
           const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
           if (!isPend) {
-            if (implCount >= 20) continue;
-            implCount++;
+            if (hideDonePins) continue;
+            const cHash = String(r.commit || '').trim().split(/\s+/)[0];
+            if (recentCommits.length > 0 && (!cHash || !recentCommits.includes(cHash))) continue;
           }
           withCoords.push({ row: r, pt, isPend });
         }
