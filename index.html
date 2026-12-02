@@ -3689,8 +3689,12 @@
         addBox(bWoodBeam, cpX0 + 0.2, cpTop - 0.45, cpZ0 + 0.22, cpX1 - 0.2, cpTop, cpZ0 + 0.58, 4, true);
         addBox(bWoodBeam, cpX0 + 0.2, cpTop - 0.45, cpZ1 - 0.36, cpX1 - 0.2, cpTop, cpZ1, 4, true);
 
-        setPart('CARPORT-WALL-NORTH-E', 'Carport — North-East Wooden Wall (Between North Poles)');
-        addBox(bDeck, (cpX0 + cpX1) * 0.5 + 0.18, cpY, cpZ0 + 0.28, cpX1 - 0.58, cpTop - 0.45, cpZ0 + 0.52, 4.5, true);
+        setPart('CARPORT-WALL-NORTH-E', 'Carport — North-East Wooden Wall (Guest House Half)');
+        {
+          const nwX0 = (cpX0 + cpX1) * 0.5 + 0.18;
+          const nwX1 = cpX1 - 0.58;
+          addBox(bDeck, (nwX0 + nwX1) * 0.5, cpY, cpZ0 + 0.28, nwX1, cpTop - 0.45, cpZ0 + 0.52, 4.5, true);
+        }
 
         // Carport South & West Enclosure: 5-ft wood lower wall + glass to roof
         // South wall flush at Carport South edge (z=0.36) leaving wide open walkway in front of Guest House door (z=3.3..5.7)
@@ -3740,9 +3744,39 @@
         setPart('GUEST-WALL-N', 'Guest House — North Wall');
         addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ0, ghX0, ghX1, ghY0, ghTop, 0.5, [], ghTop - 0.45, [], null, [ghX0 + 0.5, ghX1 - 0.5]);
         setPart('GUEST-WALL-S', 'Guest House — South Wall');
-        addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ1, ghX0, ghX1, ghY0, ghTop, -0.5, [
-          { u0: ghX0 + 4.5, u1: ghX0 + 12.5, v0: ghY0 + 2.2, v1: ghY0 + 6.0, type: 'window', mullionV: true, code: 'GUEST-WIN-S', label: 'Guest House — South Window' }
-        ], ghTop - 0.45, [], null, [ghX0 + 0.5, ghX1 - 0.5]);
+        addWallWithOpenings(bShingleExt, bIntWall, 'Z', ghZ1, ghX0, ghX1, ghY0, ghTop, -0.5, [], ghTop - 0.45, [], null, [ghX0 + 0.5, ghX1 - 0.5]);
+        // Wall-wide floor-to-ceiling built-in bookshelf on South wall of Guest House
+        {
+          const bsX0 = ghX0 + 0.52, bsX1 = ghX1 - 0.52, bsZ0 = ghZ1 - 1.30, bsZ1 = ghZ1 - 0.52;
+          const bsSlope = (ghPeak - ghTop) / (ghXm - ghX0);
+          const bsCeilY = (x) => ghPeak - 0.45 - bsSlope * Math.abs(ghXm - x);
+          setPart('INT-GUEST-SOUTH-BOOKSHELF', 'Guest House — Wall-Wide Floor-to-Ceiling South Bookshelf');
+          // Back panel up to sloped gable ceiling
+          addQuad(bWoodBeam, [bsX0, ghY0, bsZ1 - 0.08], [ghXm, ghY0, bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], [bsX0, bsCeilY(bsX0), bsZ1 - 0.08], 4, false);
+          addQuad(bWoodBeam, [ghXm, ghY0, bsZ1 - 0.08], [bsX1, ghY0, bsZ1 - 0.08], [bsX1, bsCeilY(bsX1), bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], 4, false);
+          // Base plinth
+          addBox(bWoodBeam, bsX0, ghY0, bsZ0, bsX1, ghY0 + 0.35, bsZ1, 4, true);
+          // 5 bays -> 6 vertical uprights reaching exact sloped ceiling
+          const nBays = 5;
+          for (let i = 0; i <= nBays; i++) {
+            const ux = bsX0 + (bsX1 - bsX0) * (i / nBays);
+            const ux0 = i === 0 ? ux : (i === nBays ? ux - 0.16 : ux - 0.08);
+            const ux1 = i === 0 ? ux + 0.16 : (i === nBays ? ux : ux + 0.08);
+            addBox(bWoodBeam, ux0, ghY0, bsZ0, ux1, bsCeilY((ux0 + ux1) * 0.5), bsZ1, 4, true);
+          }
+          // Horizontal shelves clipped cleanly to sloped ceiling
+          for (let dy = 1.45; dy <= 8.8; dy += 1.2) {
+            const sy = ghY0 + dy;
+            const syTop = sy + 0.14;
+            if (syTop >= bsCeilY(ghXm) - 0.15) break;
+            const dxMax = (bsCeilY(ghXm) - syTop) / bsSlope;
+            const sx0 = Math.max(bsX0, ghXm - dxMax);
+            const sx1 = Math.min(bsX1, ghXm + dxMax);
+            if (sx1 - sx0 > 0.4) {
+              addBox(bWoodBeam, sx0, sy, bsZ0 + 0.02, sx1, syTop, bsZ1, 4, true);
+            }
+          }
+        }
         setPart('GUEST-WALL-W', 'Guest House — West Wall');
         addWallWithOpenings(bShingleExt, bIntWall, 'X', ghX0, ghZ0, ghZ1, ghY0, ghTop, 0.5, [
           { u0: 3.30, u1: 5.70, v0: ghY0, v1: ghY0 + 6.8, type: 'door', doorStyle: 'dark_panel', code: 'GUEST-DOOR-W', label: 'Guest House — West Dark Paneled Entry Door' },
@@ -5001,42 +5035,15 @@
           clSyncCount.textContent = String(qCount);
           clSyncBtn.classList.toggle('hidden', qCount === 0);
         }
-        // Build active 3D pins: all Pending/local pins + Implemented pins from only the 2 most recent deployments (unless cleared)
-        const hideDonePins = localStorage.getItem('pepper_hide_done_pins_v1') === '1';
+        // Build active 3D pins: only Pending/local pins (no green checkmarks on the 3D model)
         const clearDoneBtn = document.getElementById('cl-clear-done-pins-btn');
-        if (clearDoneBtn) {
-          clearDoneBtn.textContent = hideDonePins ? '✓ Show Checkmarks' : '✓ Clear Checkmarks';
-          if (!clearDoneBtn._bound) {
-            clearDoneBtn._bound = true;
-            clearDoneBtn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              const next = localStorage.getItem('pepper_hide_done_pins_v1') === '1' ? '0' : '1';
-              localStorage.setItem('pepper_hide_done_pins_v1', next);
-              refreshBadgesAndPins();
-            });
-          }
-        }
-        const recentCommits = [];
-        for (let i = rows.length - 1; i >= 0; i--) {
-          const r = rows[i];
-          const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
-          if (isPend) continue;
-          const cHash = String(r.commit || '').trim().split(/\s+/)[0];
-          if (cHash && !recentCommits.includes(cHash)) {
-            recentCommits.push(cHash);
-            if (recentCommits.length >= 2) break;
-          }
-        }
+        if (clearDoneBtn) clearDoneBtn.classList.add('hidden');
         const withCoords = [];
         for (const r of rows) {
           const pt = parsePinFromRow(r);
           if (!pt) continue;
           const isPend = /pending|queued|review/i.test(String(r.status || '')) || r._isLocalQueue;
-          if (!isPend) {
-            if (hideDonePins) continue;
-            const cHash = String(r.commit || '').trim().split(/\s+/)[0];
-            if (recentCommits.length > 0 && (!cHash || !recentCommits.includes(cHash))) continue;
-          }
+          if (!isPend) continue;
           withCoords.push({ row: r, pt, isPend });
         }
         renderedPins = withCoords;
