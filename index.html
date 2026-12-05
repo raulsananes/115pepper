@@ -545,19 +545,21 @@
     <!-- Editor-Only Change Log & Google Sheet Webhook Modal -->
     <div id="changelog-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl shadow-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border)] shrink-0">
-          <div class="min-w-0">
-            <div class="text-sm font-semibold text-[var(--foreground)]">115 Pepper Ave — Architectural Change Log &amp; Sync</div>
-            <div id="changelog-sub" class="text-[11px] text-[var(--muted-foreground)]">Role-protected change tracking &amp; Google Sheet queue</div>
+        <div class="flex flex-col gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[var(--border)] shrink-0">
+          <div class="flex items-start justify-between gap-2 min-w-0">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-[var(--foreground)] truncate">115 Pepper Ave — Architectural Change Log &amp; Sync</div>
+              <div id="changelog-sub" class="text-[11px] text-[var(--muted-foreground)] truncate">Role-protected change tracking &amp; Google Sheet queue</div>
+            </div>
+            <button id="cl-close-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold hover:opacity-85 shrink-0">✕ Close</button>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 w-full min-w-0">
             <button id="cl-refresh-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">↻ Refresh Sheet</button>
-            <button id="cl-clear-done-pins-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90" title="Hide or show green checkmark pins on the 3D model">✓ Clear Checkmarks</button>
+            <button id="cl-clear-done-pins-btn" class="hidden px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">✓ Clear Checkmarks</button>
             <button id="cl-sync-btn" class="hidden px-2.5 py-1 rounded-lg bg-amber-500 text-black font-semibold hover:opacity-90">Sync Queued (<span id="cl-sync-count">0</span>)</button>
             <button id="cl-export-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Export CSV</button>
             <a id="cl-sheet-link" href="https://docs.google.com/spreadsheets/d/1oAukBC18TtJ8S8_ipH-Q7P1biv9eITA0e-KINo1HQaE/edit" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 font-medium hover:bg-emerald-600/30">Open Sheet ↗</a>
             <button id="cl-setup-toggle-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-90">Webhook Setup</button>
-            <button id="cl-close-btn" class="px-2.5 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium hover:opacity-85">✕ Close</button>
           </div>
         </div>
 
