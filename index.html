@@ -5210,6 +5210,8 @@
         if (!isEditor() || !currentAuth.code) return { ok: false, error: 'Editor authorization required' };
         const res = await fetch(url, {
           method: 'POST',
+          credentials: 'omit',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ ...payload, code: currentAuth.code })
         });
@@ -5229,7 +5231,7 @@
         try {
           if (!silent && clStatsEl) clStatsEl.textContent = 'Syncing with Google Sheet...';
           const sep = url.includes('?') ? '&' : '?';
-          const res = await fetch(`${url}${sep}code=${encodeURIComponent(currentAuth.code)}`);
+          const res = await fetch(`${url}${sep}code=${encodeURIComponent(currentAuth.code)}`, { credentials: 'omit', redirect: 'follow' });
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.rows)) {
             setSheetCache(data.rows);
