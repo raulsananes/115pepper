@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>115 Pepper Ave — 3D Architectural Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314262b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23d4a373' stroke-width='3'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,-apple-system,sans-serif' font-size='28' font-weight='800' fill='%23f8fafc'%3E115%3C/text%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -1751,9 +1752,11 @@
         }
         if (z < -14 && x < 2) y -= 0.75 * Math.min(1, (-14 - z) / 4);
         y += (z + 10) * 0.018;
-        // Keep terrain excavated cleanly below East Wing lower-level floor (3.6) and West Wing main floor (9.0)
+        // Keep terrain excavated cleanly below East Wing (3.6), West Wing (9.0), Carport/Guest (-0.74), and Parking (-5.74)
         if (x >= 3.5 && x <= 30.8 && z >= -15.4 && z <= 10.7) y = Math.min(y, 3.25);
         else if (x >= -47.5 && x <= 4.0 && z >= -17.5 && z <= 10.7) y = Math.min(y, 8.65);
+        else if (x >= 44.0 && x <= 81.0 && z >= -16.5 && z <= 11.2) y = Math.min(y, -0.75);
+        else if (x >= 81.0 && x <= 94.0 && z >= -18.5 && z <= 10.5) y = Math.min(y, -5.75);
         return y;
       }
       const lotEastX = showFullLot ? 94.0 : 45.5;
@@ -2861,10 +2864,9 @@
       if (!isRemodel) {
         addBox(bShingleOld, -21.95, 16.0, 2.35, -14.05, 17.6, 8.35, 5.5, true);
         addBox(bShingleOld, -14.05, 16.0, 7.95,  -5.80, 17.6, 8.35, 5.5, true);
-        addBox(bRoof,       -22.0,  17.55, 2.35, -6.10, 17.95, 8.35, 6.0, true);
-        addTri(bRoof, [-6.10, 17.95, 2.35], [-6.10, 17.95, 8.35], [-5.80, 17.95, 8.35], 6.0);
-        addTri(bRoof, [-6.10, 17.55, 2.35], [-5.80, 17.55, 8.35], [-6.10, 17.55, 8.35], 6.0);
-        addQuad(bRoof, [-5.80, 17.55, 8.35], [-5.80, 17.95, 8.35], [-6.10, 17.95, 2.35], [-6.10, 17.55, 2.35], 6.0, true);
+        addBox(bRoof,       -22.0,  17.55, 2.35, -14.05, 17.95, 8.35, 6.0, true);
+        addBox(bRoof,       -14.05, 17.55, 7.95,  -5.80, 17.95, 8.35, 6.0, true);
+        addQuad(bCeiling, [-21.62, 15.98, 2.35], [-14.29, 15.98, 2.35], [-14.29, 15.98, 8.0], [-21.62, 15.98, 8.0], 6.0, false);
       } else {
         addBox(bShingleOld, -21.95, 16.0, 7.95,  hoodEastX, 17.6, 8.35, 5.5, true);
         addBox(bRoof,       -22.0,  17.55, 5.05, hoodEastX, 17.95, 8.35, 6.0, true);
@@ -3932,16 +3934,22 @@
         addBox(bBluestone, 22.0, eY0 - 0.45, -6.5, 31.8, eY0 - 0.02, 4.5, 6.0, true);
         setPart('LOT-CURVED-STEPS', 'Outdoors — Curved Stone Steps & Garden Walkway');
         for (let st = 0; st < 4; st++) {
-          const sx0 = 28.0 + st * 1.65, sx1 = sx0 + 2.10;
+          const sx0 = 28.0 + st * 1.55, sx1 = sx0 + 1.95;
           const sz0 = 2.6 + st * 0.45, sz1 = 9.2 + st * 0.35;
-          const sy1 = (eY0 - 0.05) - st * 0.32;
+          const sy1 = (eY0 - 0.05) - st * 0.28;
           addBox(bBluestone, sx0, sy1 - 0.45, sz0, sx1, sy1, sz1, 5.0, true);
         }
         setPart('LOT-SITTING-AREA-PATIO', 'Outdoors — Southeast Sitting Area Bluestone Patio');
-        addBox(bBluestone, 34.0, cpY - 0.35, 1.5, 45.5, cpY + 0.02, 10.6, 6.0, true);
-        addBox(bWoodBeam, 37.8, cpY + 0.02, 5.0, 41.6, cpY + 1.35, 6.8, 3.0, true); // Outdoor bench/table accent
+        const sitY = 2.40;
+        addBox(bBluestone, 34.0, sitY - 0.55, 1.5, 43.8, sitY, 10.6, 6.0, true);
+        addBox(bWoodBeam, 37.2, sitY, 5.0, 41.0, sitY + 1.35, 6.8, 3.0, true); // Outdoor bench/table accent
+        for (let st = 0; st < 3; st++) {
+          const sx0 = 43.5 + st * 0.9, sx1 = sx0 + 1.05;
+          const sy1 = sitY - (st + 1) * ((sitY - cpY) / 3.2);
+          addBox(bBluestone, sx0, cpY - 0.35, 3.0, sx1, sy1, 9.2, 5.0, true);
+        }
         setPart('LOT-GUEST-PATIO', 'Outdoors — Carport & Guest House Bluestone Patio');
-        addBox(bBluestone, 45.5, cpY - 0.35, 0.5, 63.0, cpY + 0.02, 10.8, 6.0, true);
+        addBox(bBluestone, 45.8, cpY - 0.35, 0.5, 63.0, cpY + 0.02, 10.8, 6.0, true);
         setPart('LOT-NORTH-WALKWAY', 'Outdoors — North Stone Walkway (Main House to Carport)');
         for (let wx = 29.0; wx <= 43.0; wx += 3.4) {
           const wy = groundY(wx + 1.2, -16.8);
