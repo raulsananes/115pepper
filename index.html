@@ -307,6 +307,8 @@
         <div class="w95-item" data-action="editor-access" id="w95-switch-user-item">
           <span id="w95-switch-label">Editor Access (Raul / Jess)...</span>
         </div>
+        <div class="w95-sep"></div>
+        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 2:59 PM PT</div>
         </div>
       </div>
 
@@ -316,6 +318,7 @@
         <button id="view-toggle" class="hud-text-btn hover:opacity-80 transition">Outside</button>
         <button id="btn-cabinets-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle East Kitchen Pantry Cabinets">Cabinets</button>
         <button id="btn-stove-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle Kitchen Stove Partition Wall & Metal Hood">Stove</button>
+        <button id="btn-furniture-toggle" class="hud-text-btn hover:opacity-80 transition" style="color:#93c5fd" title="Include or Exclude Movable Furniture">Furniture ✓</button>
         <button id="btn-design-toggle" class="hud-text-btn hover:opacity-80 transition" title="Click to cycle Original / Entrance A-D">Original</button>
         <button id="btn-reload" title="Reload Latest Version" class="hud-text-btn hover:opacity-80 transition flex items-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -1103,6 +1106,7 @@
       const showFullLot = true;
       let showCabinets = false;
       let showStoveRemodel = false;
+      let showFurniture = true;
 
       function getDoorT(code, now = performance.now()) {
         const a = doorAnims.get(code);
@@ -2135,9 +2139,15 @@
       addBox(bWoodBeam, 4.60, eY1 + 5.4, -2.25, 5.75, eY1 + 5.55,  2.30, 4, false);
       addBox(bWoodBeam, 4.60, eY1 + 5.4,  2.30, 9.35, eY1 + 5.55,  3.45, 4, false);
 
-      setPart('INT-MASTER-BED', 'Master Bedroom — Bed');
-      addBox(bBed, 14.6, eY1, -7.2, 21.05, eY1 + 1.9, -1.6, 4, true);
-      addBox(bWoodBeam, 21.05, eY1, -7.4, 21.45, eY1 + 3.2, -1.4, 4, true);
+      if (showFurniture) {
+        setPart('INT-MASTER-BED', 'Master Bedroom — Bed');
+        addBox(bBed, 14.6, eY1, -7.2, 21.05, eY1 + 1.9, -1.6, 4, true);
+        addBox(bWoodBeam, 21.05, eY1, -7.4, 21.45, eY1 + 3.2, -1.4, 4, true);
+        setPart('INT-MASTER-DECK-CHAIRS', 'Master Deck — Lounge Chairs & Side Table (2025 Listing)');
+        addBox(bBed, 24.4, eY1 + 0.1, 0.7, 26.5, eY1 + 1.4, 2.7, 3, true);
+        addBox(bBed, 24.4, eY1 + 0.1, 3.8, 26.5, eY1 + 1.4, 5.8, 3, true);
+        addBox(bCabinet, 24.8, eY1 + 0.1, 2.9, 26.0, eY1 + 1.2, 3.6, 3, true);
+      }
 
       // Master Bedroom interior stairwell enclosure walls (drywall on all faces) + framed entry doorway at top of UP stairs
       setPart('INT-MASTER-STAIR-WALL', 'Master Bedroom — Interior Stairwell Wall & Entry Doorway');
@@ -2349,24 +2359,26 @@
       addBox(bMetal, 18.6, eY0 + 1.45, 6.22, 22.2, eY0 + 2.65, 6.82, 4, true);
 
       // Bunk bed in NW corner of Lower North Bedroom (against left/West wall x=9.80, white frame, ladder on front right)
-      setPart('INT-LOWER-BED-N', 'Lower North Bedroom — Bunk Bed');
-      // 4 corner posts
-      addBox(bWhiteDoor,  9.82, eY0, -14.55, 10.10, eY0 + 6.20, -14.27, 4, true);
-      addBox(bWhiteDoor, 15.94, eY0, -14.55, 16.22, eY0 + 6.20, -14.27, 4, true);
-      addBox(bWhiteDoor,  9.82, eY0, -10.93, 10.10, eY0 + 6.20, -10.65, 4, true);
-      addBox(bWhiteDoor, 15.94, eY0, -10.93, 16.22, eY0 + 6.20, -10.65, 4, true);
-      // Lower bunk frame & mattress
-      addBox(bWhiteDoor,  9.87, eY0 + 0.85, -14.50, 16.17, eY0 + 1.20, -10.70, 4, true);
-      addBox(bBed,       10.10, eY0 + 1.20, -14.30, 15.94, eY0 + 1.90, -10.90, 4, true);
-      // Upper bunk frame, mattress & South safety rail
-      addBox(bWhiteDoor,  9.87, eY0 + 4.05, -14.50, 16.17, eY0 + 4.40, -10.70, 4, true);
-      addBox(bBed,       10.10, eY0 + 4.40, -14.30, 15.94, eY0 + 5.10, -10.90, 4, true);
-      addBox(bWhiteDoor, 10.02, eY0 + 5.35, -10.83, 14.80, eY0 + 5.65, -10.67, 4, true);
-      // Bunk ladder on front right (South-East) side
-      addBox(bWhiteDoor, 14.92, eY0, -10.65, 15.08, eY0 + 5.20, -10.47, 4, true);
-      addBox(bWhiteDoor, 15.77, eY0, -10.65, 15.93, eY0 + 5.20, -10.47, 4, true);
-      for (const ry of [1.1, 2.2, 3.3, 4.4]) {
-        addBox(bWhiteDoor, 15.08, eY0 + ry, -10.63, 15.77, eY0 + ry + 0.14, -10.49, 4, true);
+      if (showFurniture) {
+        setPart('INT-LOWER-BED-N', 'Lower North Bedroom — Bunk Bed');
+        // 4 corner posts
+        addBox(bWhiteDoor,  9.82, eY0, -14.55, 10.10, eY0 + 6.20, -14.27, 4, true);
+        addBox(bWhiteDoor, 15.94, eY0, -14.55, 16.22, eY0 + 6.20, -14.27, 4, true);
+        addBox(bWhiteDoor,  9.82, eY0, -10.93, 10.10, eY0 + 6.20, -10.65, 4, true);
+        addBox(bWhiteDoor, 15.94, eY0, -10.93, 16.22, eY0 + 6.20, -10.65, 4, true);
+        // Lower bunk frame & mattress
+        addBox(bWhiteDoor,  9.87, eY0 + 0.85, -14.50, 16.17, eY0 + 1.20, -10.70, 4, true);
+        addBox(bBed,       10.10, eY0 + 1.20, -14.30, 15.94, eY0 + 1.90, -10.90, 4, true);
+        // Upper bunk frame, mattress & South safety rail
+        addBox(bWhiteDoor,  9.87, eY0 + 4.05, -14.50, 16.17, eY0 + 4.40, -10.70, 4, true);
+        addBox(bBed,       10.10, eY0 + 4.40, -14.30, 15.94, eY0 + 5.10, -10.90, 4, true);
+        addBox(bWhiteDoor, 10.02, eY0 + 5.35, -10.83, 14.80, eY0 + 5.65, -10.67, 4, true);
+        // Bunk ladder on front right (South-East) side
+        addBox(bWhiteDoor, 14.92, eY0, -10.65, 15.08, eY0 + 5.20, -10.47, 4, true);
+        addBox(bWhiteDoor, 15.77, eY0, -10.65, 15.93, eY0 + 5.20, -10.47, 4, true);
+        for (const ry of [1.1, 2.2, 3.3, 4.4]) {
+          addBox(bWhiteDoor, 15.08, eY0 + ry, -10.63, 15.77, eY0 + ry + 0.14, -10.49, 4, true);
+        }
       }
 
       // --- 4C. CONNECTING BRIDGE & RECESSED ENTRY COURTYARD (x = -8.84 to 4.0, z = 2.56 to 10.05 per Sheet 3) ---
@@ -3368,7 +3380,7 @@
         setPart('KITCHEN-ISLAND-COUNTER', isStove ? 'Stove Remodel — Double-Width Peninsula Countertop' : 'Kitchen Peninsula — Countertop');
         addBox(bCounter, -16.25, 11.8, -9.72, -10.10, 12.02, isStove ? -6.16 : -7.94, 4, false);
 
-        if (isStove) {
+        if (isStove && showFurniture) {
           setPart('KITCHEN-STOOLS', 'Stove Remodel — Dining Side Bar Stools (3)');
           for (const sx of [-15.0, -13.1, -11.2]) {
             const sz = -6.28;
@@ -3391,9 +3403,29 @@
       addBox(bIntWall, -31.2, 12.48, 5.8, -27.6, 16.2, 7.5, 7.0, false);
       addBox(bMetal, -30.6, 9.8, 5.68, -28.2, 11.85, 6.25, 4, true);
       addBox(bWoodBeam, -31.5, 12.15, 5.15, -27.3, 12.48, 5.95, 4, true);
-      setPart('INT-LIVING-TV', 'Living Room — 65" Wall-Mounted TV (Above Fireplace)');
-      addBox(bMetal, -31.76, 12.85, 5.66, -27.04, 15.51, 5.79, 2, true);
-      addQuad(bGlass, [-31.66, 12.95, 5.64], [-27.14, 12.95, 5.64], [-27.14, 15.41, 5.64], [-31.66, 15.41, 5.64], 4, false);
+      if (showFurniture) {
+        setPart('INT-LIVING-TV', 'Living Room — 65" Wall-Mounted TV (Above Fireplace)');
+        addBox(bMetal, -31.76, 12.85, 5.66, -27.04, 15.51, 5.79, 2, true);
+        addQuad(bGlass, [-31.66, 12.95, 5.64], [-27.14, 12.95, 5.64], [-27.14, 15.41, 5.64], [-31.66, 15.41, 5.64], 4, false);
+
+        // 2025/2026 Listing Living & Dining Room Furniture
+        setPart('INT-LIVING-SOFA', 'Living Room — North Sofa (2025 Listing)');
+        addBox(bBed, -31.4, 9.0, -12.3, -22.2, 10.45, -9.1, 4, true);
+        addBox(bBed, -31.4, 10.45, -12.3, -22.2, 11.65, -11.5, 4, true);
+        setPart('INT-LIVING-COFFEE-TABLE', 'Living Room — Dark Wood Coffee Table (2025 Listing)');
+        addBox(bBlack, -31.2, 9.8, -6.2, -25.4, 10.15, -3.5, 3, true);
+        addBox(bBlack, -30.9, 9.0, -5.9, -30.6, 9.8, -3.8, 2, false);
+        addBox(bBlack, -26.0, 9.0, -5.9, -25.7, 9.8, -3.8, 2, false);
+        setPart('INT-LIVING-LOUNGE-CHAIRS', 'Living Room — Lounge Chairs (2025 Listing)');
+        addBox(bBed, -34.2, 9.0, -1.6, -31.5, 10.4, 1.0, 3, true);
+        addBox(bBed, -26.6, 9.0, 0.2, -24.0, 10.4, 2.8, 3, true);
+        setPart('INT-DINING-TABLE', 'Dining Room — Round Table & Chairs (2025 Listing)');
+        addBox(bBlack, -14.6, 11.35, -5.8, -10.8, 11.58, -2.0, 3, true);
+        addBox(bBlack, -13.0, 9.0, -4.2, -12.4, 11.35, -3.6, 2, true);
+        for (const [cx, cz] of [[-12.7, -6.6], [-12.7, -1.2], [-15.4, -3.9], [-10.0, -3.9]]) {
+          addBox(bBlack, cx - 0.65, 9.0, cz - 0.65, cx + 0.65, 10.45, cz + 0.65, 2, true);
+        }
+      }
       setPart('CHIMNEY-HEARTH', 'Living-Dining — Raised Slate Fireplace Hearth Bench');
       addBox(bStone, -36.5, 9.0, 5.25, -22.2, 9.85, 7.55, 4.5, true);
       addBox(bMetal, -36.58, 9.85, 5.18, -22.12, 10.05, 7.60, 4.5, true);
@@ -3942,7 +3974,9 @@
         setPart('LOT-SITTING-AREA-PATIO', 'Outdoors — Southeast Sitting Area Bluestone Patio');
         const sitY = 2.40;
         addBox(bBluestone, 34.0, sitY - 0.55, 1.5, 43.8, sitY, 10.6, 6.0, true);
-        addBox(bWoodBeam, 37.2, sitY, 5.0, 41.0, sitY + 1.35, 6.8, 3.0, true); // Outdoor bench/table accent
+        if (showFurniture) {
+          addBox(bWoodBeam, 37.2, sitY, 5.0, 41.0, sitY + 1.35, 6.8, 3.0, true); // Outdoor bench/table accent
+        }
         for (let st = 0; st < 3; st++) {
           const sx0 = 43.5 + st * 0.9, sx1 = sx0 + 1.05;
           const sy1 = sitY - (st + 1) * ((sitY - cpY) / 3.2);
@@ -3950,6 +3984,18 @@
         }
         setPart('LOT-GUEST-PATIO', 'Outdoors — Carport & Guest House Bluestone Patio');
         addBox(bBluestone, 45.8, cpY - 0.35, 0.5, 63.0, cpY + 0.02, 10.8, 6.0, true);
+        if (showFurniture) {
+          setPart('INT-PATIO-DINING', 'Bluestone Patio — Outdoor Dining Table & Chairs (2025 Listing)');
+          addBox(bWhiteDoor, 49.0, cpY + 2.35, 3.8, 55.0, cpY + 2.55, 6.6, 3, true);
+          addBox(bBlack, 49.3, cpY + 0.02, 4.1, 49.6, cpY + 2.35, 4.4, 2, false);
+          addBox(bBlack, 54.4, cpY + 0.02, 4.1, 54.7, cpY + 2.35, 4.4, 2, false);
+          addBox(bBlack, 49.3, cpY + 0.02, 6.0, 49.6, cpY + 2.35, 6.3, 2, false);
+          addBox(bBlack, 54.4, cpY + 0.02, 6.0, 54.7, cpY + 2.35, 6.3, 2, false);
+          for (const px of [50.2, 52.0, 53.8]) {
+            addBox(bBed, px - 0.65, cpY + 0.02, 2.5, px + 0.65, cpY + 1.45, 3.5, 2, true);
+            addBox(bBed, px - 0.65, cpY + 0.02, 6.9, px + 0.65, cpY + 1.45, 7.9, 2, true);
+          }
+        }
         setPart('LOT-NORTH-WALKWAY', 'Outdoors — North Stone Walkway (Main House to Carport)');
         for (let wx = 29.0; wx <= 43.0; wx += 3.4) {
           const wy = groundY(wx + 1.2, -16.8);
@@ -4997,11 +5043,13 @@
         const mode = typeof currentDesignMode !== 'undefined' ? currentDesignMode : 'original';
         const cab = typeof showCabinets !== 'undefined' && showCabinets ? 1 : 0;
         const stove = typeof showStoveRemodel !== 'undefined' && showStoveRemodel ? 1 : 0;
+        const furn = typeof showFurniture !== 'undefined' ? (showFurniture ? 1 : 0) : 1;
         const view = state.viewMode === 'inside' ? 'inside' : 'exterior';
         const params = new URLSearchParams();
         params.set('mode', mode);
         if (cab) params.set('cab', '1');
         if (stove) params.set('stove', '1');
+        if (!furn) params.set('furn', '0');
         params.set('view', view);
         let poseText = '';
         if (view === 'inside') {
@@ -5021,7 +5069,7 @@
         }
         const deepUrl = `${LIVE_APP_BASE_URL}?${params.toString()}`;
         const labelMode = ({ original: 'Original', remodelA: 'Entrance A', remodelB: 'Entrance B', remodelC: 'Entrance C', remodelD: 'Entrance D' })[mode] || mode;
-        const summary = `${labelMode}${cab ? ' +Cab' : ''}${stove ? ' +Stove' : ''} · ${poseText}${ptText} | ${deepUrl}`;
+        const summary = `${labelMode}${cab ? ' +Cab' : ''}${stove ? ' +Stove' : ''}${!furn ? ' -Furn' : ''} · ${poseText}${ptText} | ${deepUrl}`;
         return { summary, url: deepUrl, labelMode, view };
       }
 
@@ -5036,6 +5084,12 @@
         if (!p.has('mode') && !p.has('view') && !p.has('fp') && !p.has('orbit')) return false;
         const cabVal = p.get('cab') === '1';
         const stoveVal = p.get('stove') === '1';
+        const furnVal = p.has('furn') ? p.get('furn') !== '0' : true;
+        if (typeof showFurniture !== 'undefined' && showFurniture !== furnVal) {
+          showFurniture = furnVal;
+          const bf = document.getElementById('btn-furniture-toggle');
+          if (bf) { bf.textContent = showFurniture ? 'Furniture ✓' : 'Furniture'; bf.style.color = showFurniture ? '#93c5fd' : ''; }
+        }
         if (typeof showCabinets !== 'undefined' && showCabinets !== cabVal) {
           showCabinets = cabVal;
           const bc = document.getElementById('btn-cabinets-toggle');
@@ -6487,6 +6541,16 @@
           showStoveRemodel = !showStoveRemodel;
           btnStoveToggle.textContent = showStoveRemodel ? 'Stove ✓' : 'Stove';
           btnStoveToggle.style.color = showStoveRemodel ? '#93c5fd' : '';
+          buildHouse(currentDesignMode);
+        });
+      }
+
+      const btnFurnitureToggle = document.getElementById('btn-furniture-toggle');
+      if (btnFurnitureToggle) {
+        btnFurnitureToggle.addEventListener('click', () => {
+          showFurniture = !showFurniture;
+          btnFurnitureToggle.textContent = showFurniture ? 'Furniture ✓' : 'Furniture';
+          btnFurnitureToggle.style.color = showFurniture ? '#93c5fd' : '';
           buildHouse(currentDesignMode);
         });
       }
