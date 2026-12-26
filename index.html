@@ -308,7 +308,7 @@
           <span id="w95-switch-label">Editor Access (Raul / Jess)...</span>
         </div>
         <div class="w95-sep"></div>
-        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 2:59 PM PT</div>
+        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 3:01 PM PT</div>
         </div>
       </div>
 
@@ -1065,8 +1065,8 @@
       const bBed        = createBatch('bed',     [0.84, 0.82, 0.78], null);
       const bGround     = createBatch('ground',  [0.72, 0.68, 0.64], texGrass, { alpha: 0.48, isGround: true });
       const bBluestone  = createBatch('bluestone',[0.46, 0.52, 0.58], texRoof);
-      const bFoliage    = createBatch('foliage', [0.34, 0.48, 0.30], null);
-      const bMaple      = createBatch('maple',   [0.64, 0.22, 0.18], null);
+      const bFoliage    = createBatch('foliage', [0.34, 0.48, 0.30], null, { alpha: 0.45 });
+      const bMaple      = createBatch('maple',   [0.64, 0.22, 0.18], null, { alpha: 0.48 });
       const bFence      = createBatch('fence',   [0.96, 0.93, 0.89], texFence, { alpha: 0.48, isFence: true });
       const bGlass      = createBatch('glass',   [0.25, 0.42, 0.58], null, { alpha: 0.38, isGlass: true });
       const bNavDot     = createBatch('navDot',  [0.92, 0.98, 1.00], null, { alpha: 0.82, isNavDot: true });
@@ -1756,11 +1756,12 @@
         }
         if (z < -14 && x < 2) y -= 0.75 * Math.min(1, (-14 - z) / 4);
         y += (z + 10) * 0.018;
-        // Keep terrain excavated cleanly below East Wing (3.6), West Wing (9.0), Carport/Guest (-0.74), and Parking (-5.74)
-        if (x >= 3.5 && x <= 30.8 && z >= -15.4 && z <= 10.7) y = Math.min(y, 3.25);
-        else if (x >= -47.5 && x <= 4.0 && z >= -17.5 && z <= 10.7) y = Math.min(y, 8.65);
-        else if (x >= 44.0 && x <= 81.0 && z >= -16.5 && z <= 11.2) y = Math.min(y, -0.75);
-        else if (x >= 81.0 && x <= 94.0 && z >= -18.5 && z <= 10.5) y = Math.min(y, -5.75);
+        // Keep terrain excavated cleanly below East Wing (3.6), West Wing (9.0), Patios, Carport/Guest (-0.74), and Parking (-5.74)
+        if (x >= 3.5 && x <= 32.5 && z >= -15.4 && z <= 10.7) y = Math.min(y, 3.15);
+        else if (x >= 32.5 && x <= 44.0 && z >= 1.0 && z <= 11.2) y = Math.min(y, 2.05);
+        else if (x >= -47.5 && x <= 4.0 && z >= -17.5 && z <= 10.7) y = Math.min(y, 8.20);
+        else if (x >= 44.0 && x <= 81.0 && z >= -16.5 && z <= 11.2) y = Math.min(y, -1.05);
+        else if (x >= 81.0 && x <= 94.0 && z >= -18.5 && z <= 10.5) y = Math.min(y, -5.95);
         return y;
       }
       const lotEastX = showFullLot ? 94.0 : 45.5;
@@ -1778,7 +1779,7 @@
       }
       const propZSouth = 12.2;
       const propXs = showFullLot
-        ? [-64.0, -58.5, -53.0, -47.5, -43.0, -38.5, -30.0, -20.0, -10.0, 0.0, 7.0, 14.0, 22.0, 30.0, 38.0, 48.0, 60.0, 72.0, 84.0, 94.0]
+        ? [-64.0, -58.5, -53.0, -47.5, -43.0, -38.5, -30.0, -20.0, -10.0, 0.0, 7.0, 14.0, 22.0, 30.0, 32.5, 38.0, 43.8, 44.2, 53.0, 63.0, 72.0, 80.5, 81.5, 88.0, 94.0]
         : [-64.0, -58.5, -53.0, -47.5, -43.0, -38.5, -30.0, -20.0, -10.0, 0.0, 7.0, 14.0, 22.0, 30.0, 38.0, 45.5];
       const gNZ = 8;
       for (let ix = 0; ix < propXs.length - 1; ix++) {
@@ -4012,8 +4013,17 @@
             addTri(b, [cx, y0 + h + r1 * 0.28, cz], [x01, y0 + h, z01], [x11, y0 + h, z11], 4);
           }
         };
-        setPart('LOT-LANDSCAPING-TREES', 'Outdoors — Shade Trees & Perimeter Trees');
-        for (const [tx, tz, th, rad] of [[37.5, -8.0, 10.5, 4.4], [84.5, 10.2, 9.0, 3.8], [26.5, -20.0, 8.2, 3.2]]) {
+        setPart('LOT-LANDSCAPING-TREES', 'Outdoors — Shade Trees & Front Street Trees');
+        for (const [tx, tz, th, rad] of [
+          [37.5, -8.0, 10.5, 4.4],
+          [41.0, -19.5, 11.0, 4.0],
+          [42.5, -10.0, 10.0, 3.6],
+          [89.5, -24.0, 12.0, 4.4],
+          [91.5, -12.0, 11.0, 3.8],
+          [91.5, 2.5, 10.5, 3.6],
+          [84.5, 10.2, 9.0, 3.8],
+          [26.5, -20.0, 8.2, 3.2]
+        ]) {
           const ty = groundY(tx, tz);
           addLotCanopy(bWoodBeam, tx, ty - 0.1, tz, 0.45, 0.28, th * 0.65, 6);
           addLotCanopy(bFoliage, tx, ty + th * 0.52, tz, rad, rad * 0.72, th * 0.55, 8);
