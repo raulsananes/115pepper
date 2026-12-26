@@ -359,8 +359,9 @@
           <img id="pick-photo-thumb" alt="Attached photo" class="w-14 h-11 object-cover rounded border border-[var(--border)] shrink-0" />
           <div class="flex-1 min-w-0">
             <div id="pick-photo-sensor" class="text-[10px] text-[var(--muted-foreground)] truncate">GPS &amp; angle captured</div>
-            <div class="flex items-center gap-1.5 mt-1">
+            <div class="flex items-center gap-1.5 mt-1 flex-wrap">
               <button id="pick-photo-edit-btn" type="button" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-semibold hover:bg-amber-500/30">✏️ Highlight / Mask</button>
+              <button id="pick-photo-download-btn" type="button" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold hover:bg-emerald-500/30">⬇ Save Copy</button>
               <button id="pick-photo-clear-btn" type="button" class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px] hover:opacity-80">✕ Remove</button>
             </div>
           </div>
@@ -5163,14 +5164,19 @@
         let pushed = 0;
         for (const item of queue) {
           try {
-            const resp = await postToSheetWebhook({
+            const syncPayload = {
               requestedAt: item.requestedAt,
               targetCode: item.targetCode,
               elementLabel: item.elementLabel,
               category: item.category,
               note: item.note,
               viewContext: item.viewContext
-            });
+            };
+            if (item.photoBase64) {
+              syncPayload.photoBase64 = item.photoBase64;
+              syncPayload.photoName = item.photoName || 'photo.jpg';
+            }
+            const resp = await postToSheetWebhook(syncPayload);
             if (resp && resp.ok) {
               pushed++;
             } else {
@@ -5649,6 +5655,19 @@
         });
       }
       if (pickPhotoClearBtn) pickPhotoClearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearAttachedPhoto(); });
+      const pickPhotoDownloadBtn = document.getElementById('pick-photo-download-btn');
+      if (pickPhotoDownloadBtn) {
+        pickPhotoDownloadBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!attachedPhoto || !attachedPhoto.finalDataUrl) return;
+          const a = document.createElement('a');
+          a.href = attachedPhoto.finalDataUrl;
+          a.download = attachedPhoto.fileName || '115pepper_photo.jpg';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+      }
       if (pickPhotoEditBtn) {
         pickPhotoEditBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -5778,8 +5797,10 @@
           ? { ...entry, photoBase64: attachedPhoto.base64, photoName: attachedPhoto.fileName }
           : entry;
 
+        const wasPhoto = !!attachedPhoto;
+        let lastErr = '';
         pickSaveBtn.disabled = true;
-        pickSaveBtn.textContent = attachedPhoto ? 'Uploading...' : 'Saving...';
+        pickSaveBtn.textContent = wasPhoto ? 'Uploading...' : 'Saving...';
         try {
           if (getWebhookUrl()) {
             const resp = await postToSheetWebhook(webhookPayload);
@@ -5792,15 +5813,21 @@
               setSheetCache(cache);
               pickNoteInput.value = '';
               clearAttachedPhoto();
-              pickSaveStatus.textContent = `Saved ${entry.id || ''}${entry.photoUrl ? ' + Photo' : ''} to Google Sheet as ${entry.submittedBy}!`;
-              pickSaveStatus.className = 'text-[11px] font-medium text-emerald-400';
+              if (wasPhoto && !entry.photoUrl) {
+                pickSaveStatus.textContent = `Saved note ${entry.id || ''}, but photo did NOT upload to Drive (check Apps Script v2 & Drive permissions).`;
+                pickSaveStatus.className = 'text-[11px] font-medium text-amber-300';
+              } else {
+                pickSaveStatus.textContent = `Saved ${entry.id || ''}${entry.photoUrl ? ' + Photo' : ''} to Google Sheet as ${entry.submittedBy}!`;
+                pickSaveStatus.className = 'text-[11px] font-medium text-emerald-400';
+              }
               pickSaveStatus.classList.remove('hidden');
               refreshBadgesAndPins();
               return;
             }
+            if (resp && resp.error) lastErr = resp.error;
           }
         } catch (err) {
-          // Fall through to local offline queue
+          lastErr = (err && err.message) ? err.message : 'Network error';
         } finally {
           pickSaveBtn.disabled = false;
           pickSaveBtn.textContent = 'Save to Sheet';
@@ -5818,7 +5845,7 @@
         pickNoteInput.value = '';
         clearAttachedPhoto();
         pickSaveStatus.textContent = getWebhookUrl()
-          ? `Offline: queued (${entry.id}) — syncs when Sheet is reachable.`
+          ? `Queued (${entry.id}) — ${lastErr || 'Sheet unreachable'}; tap Log / Sync to retry.`
           : `Saved to queue (${entry.id}) as ${entry.submittedBy}. Open Log / Sync to link Sheet.`;
         pickSaveStatus.className = 'text-[11px] font-medium text-amber-300';
         pickSaveStatus.classList.remove('hidden');
