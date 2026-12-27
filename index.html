@@ -308,7 +308,7 @@
           <span id="w95-switch-label">Editor Access (Raul / Jess)...</span>
         </div>
         <div class="w95-sep"></div>
-        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 7:01 PM PT</div>
+        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 7:13 PM PT</div>
         </div>
       </div>
 
@@ -3141,7 +3141,7 @@
       for (let bx = -32.5; bx <= -21; bx += 5.5) {
         addBox(livBeamBatch, bx - 0.25, 15.65, -12.3, bx + 0.25, 16.15, 7.1, 4, false);
       }
-      addBox(livBeamBatch, -36.6, 21.0, -2.88, -6.5, 21.6, -2.28, 4, false);
+      addBox(livBeamBatch, -36.6, 21.0, -2.88, -8.55, 21.6, -2.28, 4, false);
 
       // Kitchen Bump-Out (14'-2" E-W: -16.83..-2.70 × 7'-11" N-S: -15.53..-7.64 per Sheet 3)
       setPart('KITCHEN-WALL-NORTH', 'Kitchen Bump-Out — North Wall');
@@ -3617,11 +3617,11 @@
         const zBend256 = livS2_884[2] + t939 * (livP_R[2] - livS2_884[2]);
 
         setPart('LIVING-WALL-EAST', 'Living-Dining — East Courtyard Wall');
-        const yWinDiag = (z) => 19.50 - 3.50 * ((z + 5.35) / 7.25);
+        const yWinDiag = (z) => 20.15 - (6.0 / 10.575) * (z + 4.85);
         if (showListingUpdates) {
-          // Per 039.web.jpg, 041.web.jpg & CHG-118: Narrow 2' white wall on left (-7.35..-5.35), wide 7'-3" single-slope 2-bay wood window (-5.35..1.90)
+          // Per 039.web.jpg, 041.web.jpg & CHG-119: Narrow 2'-6" wall on left (-7.35..-4.85), wide 7'-0" flush wood window (-4.85..2.10) parallel to A-frame slope
           addWallWithOpenings(bShingleOld, bIntWall, 'X', -8.84, -7.35, 8.35, 9.0, 16.2, -0.55, [
-            { u0: -5.35, u1: 1.90, v0: 9.45, v1: 16.2, type: 'open' },
+            { u0: -4.85, u1: 2.10, v0: 9.45, v1: 16.2, type: 'open' },
             { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
           ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
         } else {
@@ -3637,20 +3637,21 @@
 
         setPart('ROOF-LIVING-GABLE', 'Living-Dining — East Gable Wall');
         if (showListingUpdates) {
-          // Narrow 2' solid white interior & shingled exterior North of window (-7.35..-5.35)
-          addQuad(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -5.35], [-8.84, yLivGable(-5.35) - 0.05, -5.35], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5, false);
-          addQuad(bIntWall,    [-9.39, 16.0, -5.35], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-5.35), -5.35], 7.0, false);
-          // Wall header above wide single-slope window (-5.35..1.90) cleanly up to ceiling
-          addQuad(bShingleOld, [-8.84, yWinDiag(-5.35), -5.35], [-8.84, yWinDiag(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-5.35) - 0.05, -5.35], 5.5, false);
-          addQuad(bShingleOld, [-8.84, yWinDiag(-2.25), -2.25], [-8.84, yWinDiag(1.90),  1.90],  [-8.84, yLivGable(1.90) - 0.05, 1.90], [-8.84, 22.15, -2.25], 5.5, false);
-          addQuad(bIntWall,    [-9.39, yWinDiag(zR939), zR939], [-9.39, yWinDiag(-5.35), -5.35], [-9.39, y939Ceil(-5.35), -5.35], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
-          addQuad(bIntWall,    [-9.39, yWinDiag(zBend256), zBend256], [-9.39, yWinDiag(zR939), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(zBend256), zBend256], 7.0, false);
-          addQuad(bIntWall,    [-9.39, yWinDiag(1.90), 1.90], [-9.39, yWinDiag(zBend256), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.90), 1.90], 7.0, false);
-          // Seal North cavity at z=-7.35 (x=-9.39..-8.84) & exact return wall to rotated KITCHEN-WALL-SOUTH
+          // Narrow 2'-6" solid wall North of window (-7.35..-4.85)
+          addQuad(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -4.85], [-8.84, yLivGable(-4.85) - 0.05, -4.85], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5, false);
+          addQuad(bIntWall,    [-9.39, 16.0, -4.85], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-4.85), -4.85], 7.0, false);
+          // Wall header above wide single-slope window (-4.85..2.10), strictly inside [-4.85, 2.10]
+          addQuad(bShingleOld, [-8.84, yWinDiag(-4.85), -4.85], [-8.84, yWinDiag(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-4.85) - 0.05, -4.85], 5.5, false);
+          addQuad(bShingleOld, [-8.84, yWinDiag(-2.25), -2.25], [-8.84, yWinDiag(2.10),  2.10],  [-8.84, yLivGable(2.10) - 0.05, 2.10], [-8.84, 22.15, -2.25], 5.5, false);
+          addQuad(bIntWall,    [-9.39, yWinDiag(zR939), zR939], [-9.39, yWinDiag(-4.85), -4.85], [-9.39, y939Ceil(-4.85), -4.85], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
+          addQuad(bIntWall,    [-9.39, yWinDiag(2.10),  2.10],  [-9.39, yWinDiag(zR939), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(2.10),  2.10],  7.0, false);
+          // Narrow right post (2.10..2.56) above 16.2
+          addQuad(bShingleOld, [-8.84, 16.2, 2.10], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56) - 0.05, 2.56], [-8.84, yLivGable(2.10) - 0.05, 2.10], 5.5, false);
+          // Seal North cavity at z=-7.35 (x=-9.39..-8.84) & exact return wall to rotated KITCHEN-WALL-SOUTH (overlapped cleanly to hide corner seam)
           const yKsRoof = 22.2 - (6.0 / 10.575) * (-2.575 + 7.64);
-          addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
-          addQuad(bShingleOld, [-8.84, 9.0, -7.35], [livK_705_out[0], 9.0, livK_705_out[2]], [livK_705_out[0], yKsRoof, livK_705_out[2]], [-8.84, yLivGable(-7.35), -7.35], 5.5, false);
-          addQuad(bIntWall,    [-8.84, 9.0, -7.35], [livK_705_in[0], 9.0, livK_705_in[2]], [livK_705_in[0], yKsRoof - rThk, livK_705_in[2]], [-8.84, yLivGable(-7.35) - rThk, -7.35], 7.0, false);
+          addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.86, 9.0, -7.35], [-8.86, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
+          addQuad(bShingleOld, [-8.83, 9.0, -7.36], [livK_705_out[0], 9.0, livK_705_out[2]], [livK_705_out[0], yKsRoof, livK_705_out[2]], [-8.83, yLivGable(-7.35), -7.36], 5.5, false);
+          addQuad(bIntWall,    [-8.86, 9.0, -7.35], [livK_705_in[0], 9.0, livK_705_in[2]], [livK_705_in[0], yKsRoof - rThk, livK_705_in[2]], [-8.86, yLivGable(-7.35) - rThk, -7.35], 7.0, false);
           addQuad(bRoof,       livP_C, [-8.84, yLivGable(-7.35), -7.35], [livK_705_out[0], yKsRoof, livK_705_out[2]], [livK_619_out[0], yKsRoof, livK_619_out[2]], 6.0, true);
           addEdge([-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], true);
         } else {
@@ -3675,8 +3676,10 @@
           addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
         }
         // Exterior Courtyard & West Bridge gable shingles, plus watertight interior Foyer/Living gable drywall
-        addQuad(bShingleOld, [-8.84, 16.2, 1.9], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56) - 0.05, 2.56], [-8.84, yLivGable(1.9) - 0.05, 1.9], 5.5, false);
-        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-8.84, Math.min(yLivWinTop(1.9), yLivGable(1.9) - rThk), 1.9], [-8.84, yLivGable(1.9) - rThk, 1.9], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+        if (!showListingUpdates) {
+          addQuad(bShingleOld, [-8.84, 16.2, 1.9], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56) - 0.05, 2.56], [-8.84, yLivGable(1.9) - 0.05, 1.9], 5.5, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-8.84, Math.min(yLivWinTop(1.9), yLivGable(1.9) - rThk), 1.9], [-8.84, yLivGable(1.9) - rThk, 1.9], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+        }
         addTri(bShingleOld,  [-8.84, 17.2, 2.56], [-8.84, yBridgeN(3.82) - 0.05, 3.82], [-8.84, yLivGable(2.56) - 0.05, 2.56], 5.5);
         addTri(bShingleOld,  [-8.84, yBridgeN(3.82) - 0.05, 3.82], [-8.84, 16.2, 8.35], [-8.84, 21.75, 6.30], 5.5);
         addTri(bShingleOld,  [-8.84, 16.2, 8.35], [-8.84, 17.2, 10.05], [-8.84, 21.75, 6.30], 5.5);
@@ -3687,8 +3690,9 @@
         addTri(bIntWall,     [-9.39, 16.0, 7.45], [-9.39, 16.0, 3.82], [-9.39, y939Ceil(3.82), 3.82], 7.0);
         addTri(bIntWall,     [-9.39, 16.0, 3.82], [-9.39, 16.0, 2.56], [-9.39, y939Ceil(2.56), 2.56], 7.0);
         addTri(bIntWall,     [-9.39, 16.0, 3.82], [-9.39, y939Ceil(2.56), 2.56], [-9.39, y939Ceil(3.82), 3.82], 7.0);
-        addTri(bIntWall,     [-9.39, 16.0, 2.56], [-9.39, y939Ceil(1.9), 1.9], [-9.39, y939Ceil(2.56), 2.56], 7.0);
-        addTri(bIntWall,     [-9.39, 16.0, 1.9],  [-9.39, 16.0, 2.56], [-9.39, y939Ceil(1.9), 1.9], 7.0);
+        const zWinR = showListingUpdates ? 2.10 : 1.9;
+        addTri(bIntWall,     [-9.39, 16.0, 2.56], [-9.39, y939Ceil(zWinR), zWinR], [-9.39, y939Ceil(2.56), 2.56], 7.0);
+        addTri(bIntWall,     [-9.39, 16.0, zWinR], [-9.39, 16.0, 2.56], [-9.39, y939Ceil(zWinR), zWinR], 7.0);
         addEdge([-8.84, 22.2, -2.25], [-8.84, 16.2, 8.35], true);
 
         // Seamless world-space roof/ceiling/overhang stitch from ROOF-LIVING (lx=-8.0) to orthogonal LIVING-WALL-EAST (-8.84 / -9.39)
@@ -3720,7 +3724,7 @@
         function addCathedralWindowX(u0, u1, v0, code, label, topFn = yLivWinTop) {
           setPart(code, label);
           const ft = 0.22;
-          const x0 = -9.45, x1 = -8.78, mid = -9.115;
+          const x0 = -9.41, x1 = -8.82, mid = -9.115;
           const yt0 = topFn(u0), yt1 = topFn(u1);
           addBox(bTrim, x0, v0, u0, x1, v0 + ft, u1, 4, true);
           addBox(bTrim, x0, v0, u0, x1, yt0, u0 + ft, 4, true);
@@ -3735,15 +3739,14 @@
           addQuad(bGlass, g1, g0, g3, g2, 4, false);
         }
         if (showListingUpdates) {
-          // CHG-118 & 039/041.web.jpg: Wide 7'-3" single-slope 2-bay wood window (-5.35..1.90) with narrow 2' wall on left & dark metal bottom slider mullions
-          addCathedralWindowX(-5.35, -1.725, 9.45, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Wood-Framed Window (North Bay)', yWinDiag);
-          addCathedralWindowX(-1.725, 1.90,  9.45, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Wood-Framed Window (South Bay)', yWinDiag);
-          setPart('LIVING-WIN-COURTYARD-MULLIONS', 'Living-Dining — Courtyard Lower Slider Mullions (CHG-118)');
-          // Slim dark metal horizontal slider rail & center vertical divider inside lower pane of each bay
-          addBox(bBlack, -9.20, 11.30, -5.15, -9.03, 11.42, -1.92, 2, true);
-          addBox(bBlack, -9.20, 11.30, -1.52, -9.03, 11.42,  1.70, 2, true);
-          addBox(bBlack, -9.20,  9.65, -3.59, -9.03, 11.35, -3.49, 2, true);
-          addBox(bBlack, -9.20,  9.65,  0.04, -9.03, 11.35,  0.14, 2, true);
+          // CHG-119 & 039/041.web.jpg: Flush 7'-0" single-slope 2-bay wood window (-4.85..2.10) touching ceiling near A-frame tip, parallel to roof slope
+          addCathedralWindowX(-4.85, -1.375, 9.45, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Wood-Framed Window (North Bay)', yWinDiag);
+          addCathedralWindowX(-1.375, 2.10,  9.45, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Wood-Framed Window (South Bay)', yWinDiag);
+          setPart('LIVING-WIN-COURTYARD-MULLIONS', 'Living-Dining — Courtyard Lower Slider Mullions (CHG-119)');
+          addBox(bBlack, -9.18, 11.30, -4.65, -9.05, 11.42, -1.57, 2, true);
+          addBox(bBlack, -9.18, 11.30, -1.17, -9.05, 11.42,  1.90, 2, true);
+          addBox(bBlack, -9.18,  9.65, -3.16, -9.05, 11.35, -3.06, 2, true);
+          addBox(bBlack, -9.18,  9.65,  0.32, -9.05, 11.35,  0.42, 2, true);
         } else {
           addCathedralWindowX(-6.2, -2.0, 10.6, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Cathedral Window North (Upper)');
           addCathedralWindowX(-1.7,  1.9, 10.6, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Cathedral Window South (Upper)');
