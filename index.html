@@ -308,7 +308,7 @@
           <span id="w95-switch-label">Editor Access (Raul / Jess)...</span>
         </div>
         <div class="w95-sep"></div>
-        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 3:01 PM PT</div>
+        <div id="w95-build-time" class="px-2.5 py-1 text-[10px] text-[var(--muted-foreground)] opacity-75 select-text">Compiled: Dec 26, 2026 · 6:53 PM PT</div>
         </div>
       </div>
 
@@ -319,6 +319,7 @@
         <button id="btn-cabinets-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle East Kitchen Pantry Cabinets">Cabinets</button>
         <button id="btn-stove-toggle" class="hud-text-btn hover:opacity-80 transition" title="Toggle Kitchen Stove Partition Wall & Metal Hood">Stove</button>
         <button id="btn-furniture-toggle" class="hud-text-btn hover:opacity-80 transition" style="color:#93c5fd" title="Include or Exclude Movable Furniture">Furniture ✓</button>
+        <button id="btn-listing-toggle" class="hud-text-btn hover:opacity-80 transition" style="color:#93c5fd" title="Toggle 2025 Open Homes Photos & Change Log Refinements">2025 Photos ✓</button>
         <button id="btn-design-toggle" class="hud-text-btn hover:opacity-80 transition" title="Click to cycle Original / Entrance A-D">Original</button>
         <button id="btn-reload" title="Reload Latest Version" class="hud-text-btn hover:opacity-80 transition flex items-center">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -1065,6 +1066,8 @@
       const bBed        = createBatch('bed',     [0.84, 0.82, 0.78], null);
       const bGround     = createBatch('ground',  [0.72, 0.68, 0.64], texGrass, { alpha: 0.48, isGround: true });
       const bBluestone  = createBatch('bluestone',[0.46, 0.52, 0.58], texRoof);
+      const bBrick      = createBatch('brick',   [0.64, 0.34, 0.24], texRoof);
+      const bTerracotta = createBatch('terracotta',[0.74, 0.38, 0.23], null);
       const bFoliage    = createBatch('foliage', [0.34, 0.48, 0.30], null, { alpha: 0.45 });
       const bMaple      = createBatch('maple',   [0.64, 0.22, 0.18], null, { alpha: 0.48 });
       const bFence      = createBatch('fence',   [0.96, 0.93, 0.89], texFence, { alpha: 0.48, isFence: true });
@@ -1107,6 +1110,7 @@
       let showCabinets = false;
       let showStoveRemodel = false;
       let showFurniture = true;
+      let showListingUpdates = true;
 
       function getDoorT(code, now = performance.now()) {
         const a = doorAnims.get(code);
@@ -2141,13 +2145,24 @@
       addBox(bWoodBeam, 4.60, eY1 + 5.4,  2.30, 9.35, eY1 + 5.55,  3.45, 4, false);
 
       if (showFurniture) {
-        setPart('INT-MASTER-BED', 'Master Bedroom — Bed');
+        setPart('INT-MASTER-BED', 'Master Bedroom — Bed & Nightstands');
         addBox(bBed, 14.6, eY1, -7.2, 21.05, eY1 + 1.9, -1.6, 4, true);
         addBox(bWoodBeam, 21.05, eY1, -7.4, 21.45, eY1 + 3.2, -1.4, 4, true);
-        setPart('INT-MASTER-DECK-CHAIRS', 'Master Deck — Lounge Chairs & Side Table (2025 Listing)');
-        addBox(bBed, 24.4, eY1 + 0.1, 0.7, 26.5, eY1 + 1.4, 2.7, 3, true);
-        addBox(bBed, 24.4, eY1 + 0.1, 3.8, 26.5, eY1 + 1.4, 5.8, 3, true);
-        addBox(bCabinet, 24.8, eY1 + 0.1, 2.9, 26.0, eY1 + 1.2, 3.6, 3, true);
+        if (showListingUpdates) {
+          addBox(bWoodBeam, 19.3, eY1, -9.2, 21.1, eY1 + 1.85, -7.5, 3, true); // North nightstand
+          addBox(bWoodBeam, 19.3, eY1, -1.3, 21.1, eY1 + 1.85,  0.4, 3, true); // South nightstand
+          addBox(bBed, 18.8, eY1, 3.8, 21.0, eY1 + 2.4, 5.8, 3, true);        // SE corner armchair
+          setPart('INT-MASTER-DECK-CHAIRS', 'Master Deck — Bistro Table & Folding Chairs (2025 Photos)');
+          addBox(bBlack, 24.8, eY1 + 2.25, 2.5, 26.5, eY1 + 2.40, 4.2, 3, true); // Round bistro tabletop
+          addBox(bBlack, 25.55, eY1 + 0.1, 3.25, 25.75, eY1 + 2.25, 3.45, 2, false);
+          addBox(bBlack, 24.6, eY1 + 0.1, 0.9, 26.2, eY1 + 1.45, 2.2, 2, true);  // North bistro chair
+          addBox(bBlack, 24.6, eY1 + 0.1, 4.5, 26.2, eY1 + 1.45, 5.8, 2, true);  // South bistro chair
+        } else {
+          setPart('INT-MASTER-DECK-CHAIRS', 'Master Deck — Lounge Chairs & Side Table (2025 Listing)');
+          addBox(bBed, 24.4, eY1 + 0.1, 0.7, 26.5, eY1 + 1.4, 2.7, 3, true);
+          addBox(bBed, 24.4, eY1 + 0.1, 3.8, 26.5, eY1 + 1.4, 5.8, 3, true);
+          addBox(bCabinet, 24.8, eY1 + 0.1, 2.9, 26.0, eY1 + 1.2, 3.6, 3, true);
+        }
       }
 
       // Master Bedroom interior stairwell enclosure walls (drywall on all faces) + framed entry doorway at top of UP stairs
@@ -2379,6 +2394,13 @@
         addBox(bWhiteDoor, 15.77, eY0, -10.65, 15.93, eY0 + 5.20, -10.47, 4, true);
         for (const ry of [1.1, 2.2, 3.3, 4.4]) {
           addBox(bWhiteDoor, 15.08, eY0 + ry, -10.63, 15.77, eY0 + ry + 0.14, -10.49, 4, true);
+        }
+        if (showListingUpdates) {
+          setPart('INT-LOWER-BED-S', 'Lower South Bedroom — Bed, Nightstand & Dresser (2025 Photos)');
+          addBox(bBed, 18.2, eY0, 1.4, 23.6, eY0 + 1.7, 6.2, 4, true);
+          addBox(bWhiteDoor, 18.2, eY0, 6.2, 23.6, eY0 + 3.0, 6.5, 3, true);
+          addBox(bWhiteDoor, 23.9, eY0, 4.4, 25.4, eY0 + 1.8, 6.1, 3, true);
+          addBox(bWhiteDoor, 17.5, eY0, -2.1, 22.8, eY0 + 2.4, -0.6, 3, true); // White dresser along North wall
         }
       }
 
@@ -2895,6 +2917,15 @@
         { u0: -8.6,  u1: -6.35, v0: 9.0, v1: 15.4, type: 'french_door', code: 'LIVING-WEST-DOOR-N', label: 'Living-Dining — West Patio Double Door (North Leaf)' },
         { u0: -6.35, u1: -4.1,  v0: 9.0, v1: 15.4, type: 'french_door', code: 'LIVING-WEST-DOOR-S', label: 'Living-Dining — West Patio Double Door (South Leaf)' }
       ], (z) => Math.min(16.2, 22.2 - (6.0 / 10.575) * Math.abs(z + 2.575) - 0.50), [-12.27], null, [-12.60, -1.60]);
+      if (showListingUpdates) {
+        setPart('LIVING-WEST-TRANSOM', 'Living-Dining — West Patio Door Transom Window (2025 Photos)');
+        addBox(bTrim, -37.23, 15.40, -8.62, -36.56, 15.58, -4.08, 4, true);
+        addBox(bTrim, -37.23, 17.05, -8.62, -36.56, 17.25, -4.08, 4, true);
+        addBox(bTrim, -37.23, 15.40, -8.62, -36.56, 17.25, -8.44, 4, true);
+        addBox(bTrim, -37.23, 15.40, -4.26, -36.56, 17.25, -4.08, 4, true);
+        addQuad(bGlass, [-36.90, 15.58, -8.44], [-36.90, 15.58, -4.26], [-36.90, 17.05, -4.26], [-36.90, 17.05, -8.44], 4, false);
+        addQuad(bGlass, [-36.90, 15.58, -4.26], [-36.90, 15.58, -8.44], [-36.90, 17.05, -8.44], [-36.90, 17.05, -4.26], 4, false);
+      }
       setPart('LIVING-WALL-WEST-DEN', 'Living-Dining — Interior Partition to Den');
       {
         const yLivDenIntMax = (z) => Math.min(16.2, 22.2 - (6.0 / 10.575) * Math.abs(z + 2.575) - 0.50);
@@ -3106,10 +3137,11 @@
       }
 
       setPart('LIVING-CEILING-BEAMS', 'Living-Dining — Exposed Ceiling Beams');
+      const livBeamBatch = showListingUpdates ? bIntWall : bWoodBeam;
       for (let bx = -32.5; bx <= -21; bx += 5.5) {
-        addBox(bWoodBeam, bx - 0.25, 15.65, -12.3, bx + 0.25, 16.15, 7.1, 4, false);
+        addBox(livBeamBatch, bx - 0.25, 15.65, -12.3, bx + 0.25, 16.15, 7.1, 4, false);
       }
-      addBox(bWoodBeam, -36.6, 21.0, -2.88, -6.5, 21.6, -2.28, 4, false);
+      addBox(livBeamBatch, -36.6, 21.0, -2.88, -6.5, 21.6, -2.28, 4, false);
 
       // Kitchen Bump-Out (14'-2" E-W: -16.83..-2.70 × 7'-11" N-S: -15.53..-7.64 per Sheet 3)
       setPart('KITCHEN-WALL-NORTH', 'Kitchen Bump-Out — North Wall');
@@ -3403,11 +3435,22 @@
       addBox(bChimney, -31.2, 9.0, 5.8, -27.6, 12.15, 7.5, 5.0, true);
       addBox(bIntWall, -31.2, 12.48, 5.8, -27.6, 16.2, 7.5, 7.0, false);
       addBox(bMetal, -30.6, 9.8, 5.68, -28.2, 11.85, 6.25, 4, true);
-      addBox(bWoodBeam, -31.5, 12.15, 5.15, -27.3, 12.48, 5.95, 4, true);
+      if (showListingUpdates) {
+        addBox(bWoodBeam, -36.4, 12.20, 5.15, -22.3, 12.46, 5.95, 4, true); // Full-width floating walnut mantel shelf (photo #22)
+        addBox(bBlack,    -31.25, 9.85, 5.64, -27.55, 12.20, 5.82, 4, true); // Dark slate firebox surround
+      } else {
+        addBox(bWoodBeam, -31.5, 12.15, 5.15, -27.3, 12.48, 5.95, 4, true);
+      }
       if (showFurniture) {
-        setPart('INT-LIVING-TV', 'Living Room — 65" Wall-Mounted TV (Above Fireplace)');
-        addBox(bMetal, -31.76, 12.85, 5.66, -27.04, 15.51, 5.79, 2, true);
-        addQuad(bGlass, [-31.66, 12.95, 5.64], [-27.14, 12.95, 5.64], [-27.14, 15.41, 5.64], [-31.66, 15.41, 5.64], 4, false);
+        if (showListingUpdates) {
+          setPart('INT-LIVING-MIRROR', 'Living Room — Round Mirror Above Fireplace (2025 Photos)');
+          addBox(bBlack, -30.65, 12.90, 5.68, -28.15, 15.40, 5.80, 2, true);
+          addQuad(bGlass, [-30.52, 13.02, 5.66], [-28.28, 13.02, 5.66], [-28.28, 15.28, 5.66], [-30.52, 15.28, 5.66], 4, false);
+        } else {
+          setPart('INT-LIVING-TV', 'Living Room — 65" Wall-Mounted TV (Above Fireplace)');
+          addBox(bMetal, -31.76, 12.85, 5.66, -27.04, 15.51, 5.79, 2, true);
+          addQuad(bGlass, [-31.66, 12.95, 5.64], [-27.14, 12.95, 5.64], [-27.14, 15.41, 5.64], [-31.66, 15.41, 5.64], 4, false);
+        }
 
         // 2025/2026 Listing Living & Dining Room Furniture
         setPart('INT-LIVING-SOFA', 'Living Room — North Sofa (2025 Listing)');
@@ -3425,6 +3468,15 @@
         addBox(bBlack, -13.0, 9.0, -4.2, -12.4, 11.35, -3.6, 2, true);
         for (const [cx, cz] of [[-12.7, -6.6], [-12.7, -1.2], [-15.4, -3.9], [-10.0, -3.9]]) {
           addBox(bBlack, cx - 0.65, 9.0, cz - 0.65, cx + 0.65, 10.45, cz + 0.65, 2, true);
+        }
+        if (showListingUpdates) {
+          setPart('INT-DINING-CREDENZA', 'Dining Room — Walnut Credenza (2025 Photos)');
+          addBox(bWoodBeam, -13.6, 9.0, 6.2, -8.8, 11.5, 7.35, 3, true);
+          setPart('INT-DEN-DESK', 'Den — Writing Desk & Chair (2025 Photos)');
+          addBox(bWoodBeam, -43.6, 11.35, 1.8, -39.6, 11.55, 4.2, 3, true);
+          addBox(bWoodBeam, -43.4, 9.0, 2.0, -43.2, 11.35, 4.0, 2, false);
+          addBox(bWoodBeam, -40.0, 9.0, 2.0, -39.8, 11.35, 4.0, 2, false);
+          addBox(bBed, -42.5, 9.0, 4.4, -40.7, 10.6, 5.9, 2, true);
         }
       }
       setPart('CHIMNEY-HEARTH', 'Living-Dining — Raised Slate Fireplace Hearth Bench');
@@ -3455,17 +3507,51 @@
       const livK_705_in  = xformPt([-7.05, 9.0, -7.90]);
       const livK_619_out = xformPt([-6.19, 9.0, -7.64]);
 
-      // 2025 Listing & Site Plan: West Bluestone Patio (9'-1" x 11'-4", 131 Sq Ft) + North Steps + South Patio + Japanese Maple & Water-Wise Gardens
-      setPart('WEST-PATIO', 'Outdoors — West Bluestone Patio (9\'-1" × 11\'-4")');
-      addBox(bBluestone, -46.30, 8.35, -12.80, -37.17, 8.92, -1.45, 5.5, true);
+      // 2025 Listing & Site Plan: West Red Brick Patio + Terrace + Pergola + South Patio + Japanese Maple & Water-Wise Gardens
+      const westPatioBatch = showListingUpdates ? bBrick : bBluestone;
+      setPart('WEST-PATIO', showListingUpdates ? 'Outdoors — West Red Brick Patio & Terrace (2025 Photos)' : 'Outdoors — West Bluestone Patio (9\'-1" × 11\'-4")');
+      addBox(westPatioBatch, -46.30, 8.35, -12.80, -37.17, 8.92, -1.45, 5.5, true);
+      if (showListingUpdates) {
+        // Upper Red Brick Terrace West of Living Room & Den (photos #10–#16)
+        addBox(bBrick, -57.0, 8.35, -13.5, -46.30, 9.35, 9.2, 5.5, true);
+        // Built-in long wood bench along terrace step (photos #10, #12, #15)
+        setPart('WEST-PATIO-BENCH', 'Outdoors — Built-In Wood Patio Bench (2025 Photos)');
+        addBox(bWoodBeam, -47.2, 9.35, -10.5, -45.8, 10.65, -1.8, 3, true);
+        // Wood Pergola / Trellis over SW lounge terrace (photos #12, #13, #14)
+        setPart('WEST-PATIO-PERGOLA', 'Outdoors — Southwest Brick Terrace Wood Pergola (2025 Photos)');
+        for (const [px, pz] of [[-56.2, -1.2], [-47.8, -1.2], [-56.2, 8.2], [-47.8, 8.2]]) {
+          addBox(bWoodBeam, px - 0.18, 9.35, pz - 0.18, px + 0.18, 16.8, pz + 0.18, 3, true);
+        }
+        addBox(bWoodBeam, -56.6, 16.6, -1.4, -47.4, 17.0, -1.0, 3, true);
+        addBox(bWoodBeam, -56.6, 16.6,  8.0, -47.4, 17.0,  8.4, 3, true);
+        for (let rz = -0.8; rz <= 7.8; rz += 1.4) {
+          addBox(bWoodBeam, -56.6, 17.0, rz - 0.10, -47.4, 17.28, rz + 0.10, 3, true);
+        }
+        if (showFurniture) {
+          setPart('INT-WEST-PATIO-DINING', 'West Brick Terrace — 6-Seat Outdoor Dining Table (2025 Photos)');
+          addBox(bStone, -54.5, 11.65, -10.5, -48.5, 11.88, -7.2, 3, true);
+          for (const [lx, lz] of [[-54.2, -10.2], [-48.8, -10.2], [-54.2, -7.5], [-48.8, -7.5]]) {
+            addBox(bMetal, lx - 0.12, 9.35, lz - 0.12, lx + 0.12, 11.65, lz + 0.12, 2, false);
+          }
+          for (const cx of [-53.4, -51.5, -49.6]) {
+            addBox(bSofa, cx - 0.65, 9.35, -11.6, cx + 0.65, 10.75, -10.6, 2, true);
+            addBox(bSofa, cx - 0.65, 9.35,  -7.1, cx + 0.65, 10.75,  -6.1, 2, true);
+          }
+          setPart('INT-WEST-PATIO-LOUNGE', 'West Brick Terrace — Pergola Outdoor Sofa & Lounge Chairs (2025 Photos)');
+          addBox(bBed, -55.4, 9.35, 1.0, -52.8, 10.8, 6.8, 3, true); // Outdoor sofa
+          addBox(bBed, -51.0, 9.35, 5.2, -48.6, 10.8, 7.6, 3, true); // Lounge chair S
+          addBox(bBed, -51.0, 9.35, -0.2, -48.6, 10.8, 2.2, 3, true); // Lounge chair N
+          addBox(bWhiteDoor, -52.2, 10.4, 2.6, -50.2, 10.6, 4.6, 3, true); // Round coffee table
+        }
+      }
       setPart('WEST-PATIO-STEPS', 'Outdoors — West Patio North Stone Steps');
       for (let st = 0; st < 3; st++) {
         const sz0 = -13.80 - st * 1.0, sz1 = -12.80 - st * 1.0;
         const sy1 = 8.75 - st * 0.22;
-        addBox(bBluestone, -43.50, 8.20, sz0, -38.50, sy1, sz1, 4.5, true);
+        addBox(westPatioBatch, -43.50, 8.20, sz0, -38.50, sy1, sz1, 4.5, true);
       }
-      setPart('SOUTH-PATIO', 'Outdoors — South Bluestone Patio & Stepping Stones');
-      addBox(bBluestone, -31.50, 8.15, 8.15, -12.50, 8.62, 11.45, 5.5, true);
+      setPart('SOUTH-PATIO', 'Outdoors — South Patio & Stepping Stones');
+      addBox(westPatioBatch, -31.50, 8.15, 8.15, -12.50, 8.62, 11.45, 5.5, true);
       const addCanopy = (b, cx, y0, cz, r0, r1, h, segs = 8) => {
         for (let i = 0; i < segs; i++) {
           const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
@@ -3531,36 +3617,62 @@
         const zBend256 = livS2_884[2] + t939 * (livP_R[2] - livS2_884[2]);
 
         setPart('LIVING-WALL-EAST', 'Living-Dining — East Courtyard Wall');
-        addWallWithOpenings(bShingleOld, bIntWall, 'X', -8.84, -7.35, 8.35, 9.0, 16.2, -0.55, [
-          { u0: -6.2,  u1: -2.0, v0: 10.6, v1: 16.2, type: 'open' },
-          { u0: -6.2,  u1: -2.0, v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-N-LO', label: 'Living-Dining — Courtyard Window North (Lower)' },
-          { u0: -1.7,  u1: 1.9,  v0: 10.6, v1: 16.2, type: 'open' },
-          { u0: -1.7,  u1: 1.9,  v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-S-LO', label: 'Living-Dining — Courtyard Window South (Lower)' },
-          { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
-        ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
+        if (showListingUpdates) {
+          // Per 039.web.jpg, 041.web.jpg & CHG-118: Solid white wall on North/left (-7.35..-2.55), single-slope 2-bay wood window (-2.55..1.9)
+          addWallWithOpenings(bShingleOld, bIntWall, 'X', -8.84, -7.35, 8.35, 9.0, 16.2, -0.55, [
+            { u0: -2.55, u1: 1.9, v0: 9.45, v1: 16.2, type: 'open' },
+            { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
+          ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
+        } else {
+          addWallWithOpenings(bShingleOld, bIntWall, 'X', -8.84, -7.35, 8.35, 9.0, 16.2, -0.55, [
+            { u0: -6.2,  u1: -2.0, v0: 10.6, v1: 16.2, type: 'open' },
+            { u0: -6.2,  u1: -2.0, v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-N-LO', label: 'Living-Dining — Courtyard Window North (Lower)' },
+            { u0: -1.7,  u1: 1.9,  v0: 10.6, v1: 16.2, type: 'open' },
+            { u0: -1.7,  u1: 1.9,  v0: 9.1,  v1: 10.4, type: 'window', mullionV: true, code: 'LIVING-WIN-COURTYARD-S-LO', label: 'Living-Dining — Courtyard Window South (Lower)' },
+            { u0: 2.56,  u1: 8.10, v0: 9.0,  v1: 16.0, type: 'open' }
+          ], (z) => Math.min(16.0, y939Ceil(z)), [7.45, 8.10]);
+        }
         addQuad(bIntWall, [-9.39, 9.0, 3.11], [-8.84, 9.0, 3.11], [-8.84, 16.0, 3.11], [-9.39, 16.0, 3.11], 7.0, false);
 
         setPart('ROOF-LIVING-GABLE', 'Living-Dining — East Gable Wall');
-        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -6.2], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5);
-        addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, yLivGable(-6.2) - 0.05, -6.2], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5);
-        addTri(bIntWall,    [-9.39, 16.0, -6.24], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
-        addTri(bIntWall,    [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
-        // Seal North cavity at z=-7.35 (x=-9.39..-8.84) & exact return wall to rotated KITCHEN-WALL-SOUTH
-        const yKsRoof = 22.2 - (6.0 / 10.575) * (-2.575 + 7.64);
-        addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
-        addQuad(bShingleOld, [-8.84, 9.0, -7.35], [livK_705_out[0], 9.0, livK_705_out[2]], [livK_705_out[0], yKsRoof, livK_705_out[2]], [-8.84, yLivGable(-7.35), -7.35], 5.5, false);
-        addQuad(bIntWall,    [-8.84, 9.0, -7.35], [livK_705_in[0], 9.0, livK_705_in[2]], [livK_705_in[0], yKsRoof - rThk, livK_705_in[2]], [-8.84, yLivGable(-7.35) - rThk, -7.35], 7.0, false);
-        addQuad(bRoof,       livP_C, [-8.84, yLivGable(-7.35), -7.35], [livK_705_out[0], yKsRoof, livK_705_out[2]], [livK_619_out[0], yKsRoof, livK_619_out[2]], 6.0, true);
-        addEdge([-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], true);
-        addQuad(bShingleOld, [-8.84, 16.2, -2.0], [-8.84, 16.2, -1.7], [-8.84, yLivGable(-1.7) - 0.05, -1.7], [-8.84, yLivGable(-2.0) - 0.05, -2.0], 5.5, false);
-        addQuad(bIntWall,    [-9.39, 16.0, -1.7], [-9.39, 16.0, -2.0], [-9.39, y939Ceil(-2.0), -2.0], [-9.39, y939Ceil(-1.7), -1.7], 7.0, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-6.2), -6.2], [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivWinTop(-2.0), -2.0], [-8.84, yLivGable(-2.0) - 0.05, -2.0], [-8.84, 22.15, -2.25], 5.5, false);
-        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, Math.min(yLivWinTop(-6.24), y939Ceil(-6.24)), -6.24], [-9.39, y939Ceil(-6.24), -6.24], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
-        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(-2.0), y939Ceil(-2.0)), -2.0], [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(-2.0), -2.0], 7.0, false);
-        addQuad(bShingleOld, [-8.84, yLivWinTop(-1.7), -1.7], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9) - 0.05, 1.9], [-8.84, yLivGable(-1.7) - 0.05, -1.7], 5.5, false);
-        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, Math.min(yLivWinTop(-1.7), y939Ceil(-1.7)), -1.7], [-9.39, y939Ceil(-1.7), -1.7], [-9.39, y939Ceil(zBend256), zBend256], 7.0, false);
-        addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+        if (showListingUpdates) {
+          // Solid white interior & shingled exterior North of window (-7.35..-2.55) up to ridge
+          addQuad(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -2.55], [-8.84, yLivGable(-2.55) - 0.05, -2.55], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5, false);
+          addQuad(bIntWall,    [-9.39, 16.0, -2.55], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-2.55), -2.55], 7.0, false);
+          // Thin header above single-slope window (-2.55..1.9)
+          addQuad(bShingleOld, [-8.84, yLivWinTop(-2.55), -2.55], [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-2.55) - 0.05, -2.55], 5.5, false);
+          addQuad(bShingleOld, [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9) - 0.05, 1.9], [-8.84, 22.15, -2.25], 5.5, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, Math.min(yLivWinTop(-2.55), y939Ceil(-2.55)), -2.55], [-9.39, y939Ceil(-2.55), -2.55], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(zBend256), zBend256], 7.0, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+          // Seal North cavity at z=-7.35 (x=-9.39..-8.84) & exact return wall to rotated KITCHEN-WALL-SOUTH
+          const yKsRoof = 22.2 - (6.0 / 10.575) * (-2.575 + 7.64);
+          addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
+          addQuad(bShingleOld, [-8.84, 9.0, -7.35], [livK_705_out[0], 9.0, livK_705_out[2]], [livK_705_out[0], yKsRoof, livK_705_out[2]], [-8.84, yLivGable(-7.35), -7.35], 5.5, false);
+          addQuad(bIntWall,    [-8.84, 9.0, -7.35], [livK_705_in[0], 9.0, livK_705_in[2]], [livK_705_in[0], yKsRoof - rThk, livK_705_in[2]], [-8.84, yLivGable(-7.35) - rThk, -7.35], 7.0, false);
+          addQuad(bRoof,       livP_C, [-8.84, yLivGable(-7.35), -7.35], [livK_705_out[0], yKsRoof, livK_705_out[2]], [livK_619_out[0], yKsRoof, livK_619_out[2]], 6.0, true);
+          addEdge([-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], true);
+        } else {
+          addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, 16.2, -6.2], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5);
+          addTri(bShingleOld, [-8.84, 16.2, -7.35], [-8.84, yLivGable(-6.2) - 0.05, -6.2], [-8.84, yLivGable(-7.35) - 0.05, -7.35], 5.5);
+          addTri(bIntWall,    [-9.39, 16.0, -6.24], [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
+          addTri(bIntWall,    [-9.39, 16.0, -7.35], [-9.39, y939Ceil(-7.35), -7.35], [-9.39, y939Ceil(-6.24), -6.24], 7.0);
+          const yKsRoof = 22.2 - (6.0 / 10.575) * (-2.575 + 7.64);
+          addQuad(bIntWall,    [-9.39, 9.0, -7.35], [-8.84, 9.0, -7.35], [-8.84, yLivGable(-7.35) - rThk, -7.35], [-9.39, y939Ceil(-7.35), -7.35], 7.0, false);
+          addQuad(bShingleOld, [-8.84, 9.0, -7.35], [livK_705_out[0], 9.0, livK_705_out[2]], [livK_705_out[0], yKsRoof, livK_705_out[2]], [-8.84, yLivGable(-7.35), -7.35], 5.5, false);
+          addQuad(bIntWall,    [-8.84, 9.0, -7.35], [livK_705_in[0], 9.0, livK_705_in[2]], [livK_705_in[0], yKsRoof - rThk, livK_705_in[2]], [-8.84, yLivGable(-7.35) - rThk, -7.35], 7.0, false);
+          addQuad(bRoof,       livP_C, [-8.84, yLivGable(-7.35), -7.35], [livK_705_out[0], yKsRoof, livK_705_out[2]], [livK_619_out[0], yKsRoof, livK_619_out[2]], 6.0, true);
+          addEdge([-8.84, yLivGable(-7.35), -7.35], [-8.84, 22.2, -2.25], true);
+          addQuad(bShingleOld, [-8.84, 16.2, -2.0], [-8.84, 16.2, -1.7], [-8.84, yLivGable(-1.7) - 0.05, -1.7], [-8.84, yLivGable(-2.0) - 0.05, -2.0], 5.5, false);
+          addQuad(bIntWall,    [-9.39, 16.0, -1.7], [-9.39, 16.0, -2.0], [-9.39, y939Ceil(-2.0), -2.0], [-9.39, y939Ceil(-1.7), -1.7], 7.0, false);
+          addQuad(bShingleOld, [-8.84, yLivWinTop(-6.2), -6.2], [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, 22.15, -2.25], [-8.84, yLivGable(-6.2) - 0.05, -6.2], 5.5, false);
+          addQuad(bShingleOld, [-8.84, yLivWinTop(-2.25), -2.25], [-8.84, yLivWinTop(-1.7), -1.7], [-8.84, yLivGable(-1.7) - 0.05, -1.7], [-8.84, 22.15, -2.25], 5.5, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, Math.min(yLivWinTop(-6.24), y939Ceil(-6.24)), -6.24], [-9.39, y939Ceil(-6.24), -6.24], [-9.39, y939Ceil(zR939), zR939], 7.0, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(-1.7), y939Ceil(-1.7)), -1.7], [-9.39, Math.min(yLivWinTop(zR939), y939Ceil(zR939)), zR939], [-9.39, y939Ceil(zR939), zR939], [-9.39, y939Ceil(-1.7), -1.7], 7.0, false);
+          addQuad(bShingleOld, [-8.84, yLivWinTop(-1.7), -1.7], [-8.84, yLivWinTop(1.9), 1.9], [-8.84, yLivGable(1.9) - 0.05, 1.9], [-8.84, yLivGable(-1.7) - 0.05, -1.7], 5.5, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, Math.min(yLivWinTop(-1.7), y939Ceil(-1.7)), -1.7], [-9.39, y939Ceil(-1.7), -1.7], [-9.39, y939Ceil(zBend256), zBend256], 7.0, false);
+          addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-9.39, Math.min(yLivWinTop(zBend256), y939Ceil(zBend256)), zBend256], [-9.39, y939Ceil(zBend256), zBend256], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
+        }
         // Exterior Courtyard & West Bridge gable shingles, plus watertight interior Foyer/Living gable drywall
         addQuad(bShingleOld, [-8.84, 16.2, 1.9], [-8.84, 16.2, 2.56], [-8.84, yLivGable(2.56) - 0.05, 2.56], [-8.84, yLivGable(1.9) - 0.05, 1.9], 5.5, false);
         addQuad(bIntWall,    [-9.39, Math.min(yLivWinTop(1.9), y939Ceil(1.9)), 1.9], [-8.84, Math.min(yLivWinTop(1.9), yLivGable(1.9) - rThk), 1.9], [-8.84, yLivGable(1.9) - rThk, 1.9], [-9.39, y939Ceil(1.9), 1.9], 7.0, false);
@@ -3621,8 +3733,20 @@
           addQuad(bGlass, g0, g1, g2, g3, 4, false);
           addQuad(bGlass, g1, g0, g3, g2, 4, false);
         }
-        addCathedralWindowX(-6.2, -2.0, 10.6, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Cathedral Window North (Upper)');
-        addCathedralWindowX(-1.7,  1.9, 10.6, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Cathedral Window South (Upper)');
+        if (showListingUpdates) {
+          // CHG-118 & 039/041.web.jpg: Single-slope 2-bay wood-framed Courtyard window (-2.55..1.9) with wood center post & dark metal bottom slider mullions
+          addCathedralWindowX(-2.55, -0.32, 9.45, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Wood-Framed Window (North Bay)');
+          addCathedralWindowX(-0.32,  1.90, 9.45, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Wood-Framed Window (South Bay)');
+          setPart('LIVING-WIN-COURTYARD-MULLIONS', 'Living-Dining — Courtyard Lower Slider Mullions (CHG-118)');
+          // Slim dark metal horizontal slider rail & center vertical divider inside lower pane of each bay
+          addBox(bBlack, -9.20, 11.30, -2.35, -9.03, 11.42, -0.52, 2, true);
+          addBox(bBlack, -9.20, 11.30, -0.12, -9.03, 11.42,  1.70, 2, true);
+          addBox(bBlack, -9.20,  9.65, -1.48, -9.03, 11.35, -1.38, 2, true);
+          addBox(bBlack, -9.20,  9.65,  0.74, -9.03, 11.35,  0.84, 2, true);
+        } else {
+          addCathedralWindowX(-6.2, -2.0, 10.6, 'LIVING-WIN-COURTYARD-N-UP', 'Living-Dining — Courtyard Cathedral Window North (Upper)');
+          addCathedralWindowX(-1.7,  1.9, 10.6, 'LIVING-WIN-COURTYARD-S-UP', 'Living-Dining — Courtyard Cathedral Window South (Upper)');
+        }
       }
       setPart(null);
 
@@ -3830,19 +3954,20 @@
           const bsX0 = ghX0 + 0.52, bsX1 = ghX1 - 0.52, bsZ0 = ghZ1 - 1.30, bsZ1 = ghZ1 - 0.52;
           const bsSlope = (ghPeak - ghTop) / (ghXm - ghX0);
           const bsCeilY = (x) => ghPeak - 0.45 - bsSlope * Math.abs(ghXm - x);
+          const bsBatch = showListingUpdates ? bWhiteDoor : bWoodBeam;
           setPart('INT-GUEST-SOUTH-BOOKSHELF', 'Guest House — Wall-Wide Floor-to-Ceiling South Bookshelf');
           // Back panel up to sloped gable ceiling
-          addQuad(bWoodBeam, [bsX0, ghY0, bsZ1 - 0.08], [ghXm, ghY0, bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], [bsX0, bsCeilY(bsX0), bsZ1 - 0.08], 4, false);
-          addQuad(bWoodBeam, [ghXm, ghY0, bsZ1 - 0.08], [bsX1, ghY0, bsZ1 - 0.08], [bsX1, bsCeilY(bsX1), bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], 4, false);
+          addQuad(bsBatch, [bsX0, ghY0, bsZ1 - 0.08], [ghXm, ghY0, bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], [bsX0, bsCeilY(bsX0), bsZ1 - 0.08], 4, false);
+          addQuad(bsBatch, [ghXm, ghY0, bsZ1 - 0.08], [bsX1, ghY0, bsZ1 - 0.08], [bsX1, bsCeilY(bsX1), bsZ1 - 0.08], [ghXm, bsCeilY(ghXm), bsZ1 - 0.08], 4, false);
           // Base plinth
-          addBox(bWoodBeam, bsX0, ghY0, bsZ0, bsX1, ghY0 + 0.35, bsZ1, 4, true);
+          addBox(bsBatch, bsX0, ghY0, bsZ0, bsX1, ghY0 + 0.35, bsZ1, 4, true);
           // 5 bays -> 6 vertical uprights reaching exact sloped ceiling
           const nBays = 5;
           for (let i = 0; i <= nBays; i++) {
             const ux = bsX0 + (bsX1 - bsX0) * (i / nBays);
             const ux0 = i === 0 ? ux : (i === nBays ? ux - 0.16 : ux - 0.08);
             const ux1 = i === 0 ? ux + 0.16 : (i === nBays ? ux : ux + 0.08);
-            addBox(bWoodBeam, ux0, ghY0, bsZ0, ux1, bsCeilY((ux0 + ux1) * 0.5), bsZ1, 4, true);
+            addBox(bsBatch, ux0, ghY0, bsZ0, ux1, bsCeilY((ux0 + ux1) * 0.5), bsZ1, 4, true);
           }
           // Horizontal shelves clipped cleanly to sloped ceiling
           for (let dy = 1.45; dy <= 8.8; dy += 1.2) {
@@ -3853,8 +3978,32 @@
             const sx0 = Math.max(bsX0, ghXm - dxMax);
             const sx1 = Math.min(bsX1, ghXm + dxMax);
             if (sx1 - sx0 > 0.4) {
-              addBox(bWoodBeam, sx0, sy, bsZ0 + 0.02, sx1, syTop, bsZ1, 4, true);
+              addBox(bsBatch, sx0, sy, bsZ0 + 0.02, sx1, syTop, bsZ1, 4, true);
             }
+          }
+        }
+        if (showListingUpdates) {
+          // Guest House Kitchenette, Bath Partition & Living/Bedroom Furniture (2025 photos #52-#60)
+          setPart('INT-GUEST-KITCHENETTE', 'Guest House — Kitchenette Cabinets, Counter & Half-Wall (2025 Photos)');
+          addBox(bIntWall,  ghX0 + 0.5, ghY0, 1.8, ghX0 + 3.6, ghY0 + 3.5, 2.25, 6, false);  // Half-wall divider
+          addBox(bCabinet,  ghX0 + 0.5, ghY0, -4.4, ghX0 + 2.6, ghY0 + 2.9, 1.8, 4, true);   // Lower cabinets
+          addBox(bCounter,  ghX0 + 0.5, ghY0 + 2.9, -4.4, ghX0 + 2.75, ghY0 + 3.05, 1.8, 4, false);
+          addBox(bCabinet,  ghX0 + 0.5, ghY0 + 4.8, -4.4, ghX0 + 1.8, ghY0 + 6.9, 0.4, 4, true); // Upper cabinets
+          addBox(bMetal,    ghX0 + 0.6, ghY0 + 4.9,  0.4, ghX0 + 1.9, ghY0 + 6.1, 1.8, 3, true); // Microwave
+          setPart('INT-GUEST-BATH', 'Guest House — Bathroom Partition, Tub & Vanity (2025 Photos)');
+          addBox(bIntWall,  ghX0 + 0.5, ghY0, -4.8, ghX0 + 7.2, ghTop - 0.45, -4.4, 6, false);
+          addBox(bIntWall,  ghX0 + 6.8, ghY0, -11.75, ghX0 + 7.2, ghTop - 0.45, -4.4, 6, false);
+          addBox(bFixture,  ghX0 + 0.5, ghY0, -11.7, ghX0 + 5.6, ghY0 + 1.5, -9.2, 4, true); // Tub
+          addBox(bCabinet,  ghX0 + 0.5, ghY0, -7.8, ghX0 + 2.2, ghY0 + 2.8, -5.0, 4, true);  // Vanity
+          if (showFurniture) {
+            setPart('INT-GUEST-LIVING-FURN', 'Guest House — Living Area Armchairs & Coffee Table (2025 Photos)');
+            addBox(bBed, 66.2, ghY0, 5.2, 69.0, ghY0 + 2.3, 7.6, 3, true);
+            addBox(bBed, 74.5, ghY0, 3.0, 77.3, ghY0 + 2.3, 5.6, 3, true);
+            addBox(bGlass, 70.4, ghY0 + 1.35, 4.4, 73.2, ghY0 + 1.50, 6.8, 3, true);
+            setPart('INT-GUEST-BEDROOM-FURN', 'Guest House — Bedroom Queen Bed & Nightstands (2025 Photos)');
+            addBox(bBed, 72.0, ghY0, -10.8, 77.5, ghY0 + 1.8, -5.2, 4, true);
+            addBox(bBlack, 70.4, ghY0, -11.2, 71.8, ghY0 + 1.7, -9.8, 2, true);
+            addBox(bBlack, 77.7, ghY0, -11.2, 79.1, ghY0 + 1.7, -9.8, 2, true);
           }
         }
         setPart('GUEST-WALL-W', 'Guest House — West Wall');
@@ -3986,15 +4135,26 @@
         setPart('LOT-GUEST-PATIO', 'Outdoors — Carport & Guest House Bluestone Patio');
         addBox(bBluestone, 45.8, cpY - 0.35, 0.5, 63.0, cpY + 0.02, 10.8, 6.0, true);
         if (showFurniture) {
-          setPart('INT-PATIO-DINING', 'Bluestone Patio — Outdoor Dining Table & Chairs (2025 Listing)');
-          addBox(bWhiteDoor, 49.0, cpY + 2.35, 3.8, 55.0, cpY + 2.55, 6.6, 3, true);
-          addBox(bBlack, 49.3, cpY + 0.02, 4.1, 49.6, cpY + 2.35, 4.4, 2, false);
-          addBox(bBlack, 54.4, cpY + 0.02, 4.1, 54.7, cpY + 2.35, 4.4, 2, false);
-          addBox(bBlack, 49.3, cpY + 0.02, 6.0, 49.6, cpY + 2.35, 6.3, 2, false);
-          addBox(bBlack, 54.4, cpY + 0.02, 6.0, 54.7, cpY + 2.35, 6.3, 2, false);
-          for (const px of [50.2, 52.0, 53.8]) {
-            addBox(bBed, px - 0.65, cpY + 0.02, 2.5, px + 0.65, cpY + 1.45, 3.5, 2, true);
-            addBox(bBed, px - 0.65, cpY + 0.02, 6.9, px + 0.65, cpY + 1.45, 7.9, 2, true);
+          if (showListingUpdates) {
+            setPart('INT-PATIO-LOUNGE', 'Bluestone Patio — Chaise Lounge & Terracotta Planters (2025 Photos)');
+            addBox(bWoodBeam,   53.5, cpY + 0.02, 3.6, 56.2, cpY + 0.95, 8.8, 3, true); // Wood chaise frame
+            addBox(bTerracotta, 53.65, cpY + 0.95, 3.75, 56.05, cpY + 1.35, 8.65, 3, true); // Orange/terracotta cushion
+            addBox(bWoodBeam,   56.6, cpY + 0.02, 5.4, 57.9, cpY + 1.15, 6.7, 2, true); // Side stool
+            for (const [px, pz] of [[48.0, 1.5], [51.2, 1.5], [54.4, 1.5], [57.6, 1.5], [60.8, 1.5]]) {
+              addBox(bTerracotta, px - 0.55, cpY + 0.02, pz - 0.55, px + 0.55, cpY + 1.15, pz + 0.55, 2, true);
+              addBox(bFoliage,    px - 0.70, cpY + 1.15, pz - 0.70, px + 0.70, cpY + 2.15, pz + 0.70, 2, false);
+            }
+          } else {
+            setPart('INT-PATIO-DINING', 'Bluestone Patio — Outdoor Dining Table & Chairs (2025 Listing)');
+            addBox(bWhiteDoor, 49.0, cpY + 2.35, 3.8, 55.0, cpY + 2.55, 6.6, 3, true);
+            addBox(bBlack, 49.3, cpY + 0.02, 4.1, 49.6, cpY + 2.35, 4.4, 2, false);
+            addBox(bBlack, 54.4, cpY + 0.02, 4.1, 54.7, cpY + 2.35, 4.4, 2, false);
+            addBox(bBlack, 49.3, cpY + 0.02, 6.0, 49.6, cpY + 2.35, 6.3, 2, false);
+            addBox(bBlack, 54.4, cpY + 0.02, 6.0, 54.7, cpY + 2.35, 6.3, 2, false);
+            for (const px of [50.2, 52.0, 53.8]) {
+              addBox(bBed, px - 0.65, cpY + 0.02, 2.5, px + 0.65, cpY + 1.45, 3.5, 2, true);
+              addBox(bBed, px - 0.65, cpY + 0.02, 6.9, px + 0.65, cpY + 1.45, 7.9, 2, true);
+            }
           }
         }
         setPart('LOT-NORTH-WALKWAY', 'Outdoors — North Stone Walkway (Main House to Carport)');
@@ -5054,12 +5214,14 @@
         const cab = typeof showCabinets !== 'undefined' && showCabinets ? 1 : 0;
         const stove = typeof showStoveRemodel !== 'undefined' && showStoveRemodel ? 1 : 0;
         const furn = typeof showFurniture !== 'undefined' ? (showFurniture ? 1 : 0) : 1;
+        const listing = typeof showListingUpdates !== 'undefined' ? (showListingUpdates ? 1 : 0) : 1;
         const view = state.viewMode === 'inside' ? 'inside' : 'exterior';
         const params = new URLSearchParams();
         params.set('mode', mode);
         if (cab) params.set('cab', '1');
         if (stove) params.set('stove', '1');
         if (!furn) params.set('furn', '0');
+        if (!listing) params.set('listing', '0');
         params.set('view', view);
         let poseText = '';
         if (view === 'inside') {
@@ -5079,7 +5241,7 @@
         }
         const deepUrl = `${LIVE_APP_BASE_URL}?${params.toString()}`;
         const labelMode = ({ original: 'Original', remodelA: 'Entrance A', remodelB: 'Entrance B', remodelC: 'Entrance C', remodelD: 'Entrance D' })[mode] || mode;
-        const summary = `${labelMode}${cab ? ' +Cab' : ''}${stove ? ' +Stove' : ''}${!furn ? ' -Furn' : ''} · ${poseText}${ptText} | ${deepUrl}`;
+        const summary = `${labelMode}${cab ? ' +Cab' : ''}${stove ? ' +Stove' : ''}${!furn ? ' -Furn' : ''}${!listing ? ' -2025' : ''} · ${poseText}${ptText} | ${deepUrl}`;
         return { summary, url: deepUrl, labelMode, view };
       }
 
@@ -5095,10 +5257,16 @@
         const cabVal = p.get('cab') === '1';
         const stoveVal = p.get('stove') === '1';
         const furnVal = p.has('furn') ? p.get('furn') !== '0' : true;
+        const listingVal = p.has('listing') ? p.get('listing') !== '0' : true;
         if (typeof showFurniture !== 'undefined' && showFurniture !== furnVal) {
           showFurniture = furnVal;
           const bf = document.getElementById('btn-furniture-toggle');
           if (bf) { bf.textContent = showFurniture ? 'Furniture ✓' : 'Furniture'; bf.style.color = showFurniture ? '#93c5fd' : ''; }
+        }
+        if (typeof showListingUpdates !== 'undefined' && showListingUpdates !== listingVal) {
+          showListingUpdates = listingVal;
+          const bl = document.getElementById('btn-listing-toggle');
+          if (bl) { bl.textContent = showListingUpdates ? '2025 Photos ✓' : '2025 Photos'; bl.style.color = showListingUpdates ? '#93c5fd' : ''; }
         }
         if (typeof showCabinets !== 'undefined' && showCabinets !== cabVal) {
           showCabinets = cabVal;
@@ -6561,6 +6729,16 @@
           showFurniture = !showFurniture;
           btnFurnitureToggle.textContent = showFurniture ? 'Furniture ✓' : 'Furniture';
           btnFurnitureToggle.style.color = showFurniture ? '#93c5fd' : '';
+          buildHouse(currentDesignMode);
+        });
+      }
+
+      const btnListingToggle = document.getElementById('btn-listing-toggle');
+      if (btnListingToggle) {
+        btnListingToggle.addEventListener('click', () => {
+          showListingUpdates = !showListingUpdates;
+          btnListingToggle.textContent = showListingUpdates ? '2025 Photos ✓' : '2025 Photos';
+          btnListingToggle.style.color = showListingUpdates ? '#93c5fd' : '';
           buildHouse(currentDesignMode);
         });
       }
